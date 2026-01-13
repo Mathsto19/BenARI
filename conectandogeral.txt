@@ -1,0 +1,2 @@
+Para conseguir hostear pela internet use isso no terminal:
+ngrok http 5000

@@ -1,0 +1,2324 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel - BenaSpma</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales/pt-br.global.min.js'></script>
+
+    <style>
+        /* --- Layout e Espaçamento --- */
+        body { 
+            background-color: #f0f2f5; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* AQUI: Espaço extra no final da página para não cortar o layout */
+            padding-bottom: 30px; 
+        }
+
+        /* --- Estilo Clean dos Cards --- */
+        .card { 
+            border: none; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04); 
+            background: #fff;
+            overflow: hidden;
+        }
+        .card-header {
+            background-color: transparent;
+            border-bottom: 1px solid #f0f2f5;
+            padding: 20px 25px;
+        }
+
+        /* --- CUSTOMIZAÇÃO DO FULLCALENDAR --- */
+        #calendar {
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        .fc-theme-standard td, .fc-theme-standard th {
+            border-color: #f0f2f5;
+        }
+
+        .fc-col-header-cell-cushion {
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            padding-top: 10px;
+            text-decoration: none !important;
+        }
+        
+        /* --- ESTILO NOVO DOS BOTÕES (Mês, Semana, Dia) --- */
+        .fc-button-group > .fc-button {
+            background-color: #fff !important;
+            border: 1px solid #e0e0e0 !important;
+            color: #555 !important;
+            font-weight: 600;
+            text-transform: capitalize;
+            padding: 8px 20px;
+            box-shadow: none !important;
+            transition: all 0.2s ease;
+        }
+        
+        /* Efeito Hover */
+        .fc-button-group > .fc-button:hover {
+            background-color: #f8f9fa !important;
+            color: #0d6efd !important;
+            z-index: 2;
+        }
+
+        /* Botão Ativo (Selecionado) */
+        .fc-button-group > .fc-button.fc-button-active {
+            background-color: #0d6efd !important;
+            color: #fff !important;
+            border-color: #0d6efd !important;
+            z-index: 3;
+        }
+        
+        /* Arredondamento apenas nas pontas do grupo */
+        .fc-button-group > .fc-button:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+        .fc-button-group > .fc-button:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+
+        /* --- BOTÃO HOJE (Estilo Igual ao "Agendar") --- */
+        .fc-today-button {
+            background-color: #0d6efd !important;  /* Azul Sólido */
+            border: none !important;
+            color: white !important;               /* Texto Branco */
+            font-weight: 700 !important;
+            text-transform: capitalize !important;
+            padding: 8px 24px !important;          /* Tamanho similar ao Agendar */
+            border-radius: 50px !important;        /* Bem redondo (Pill) */
+            transition: all 0.2s ease !important;
+            opacity: 1 !important;
+        }
+
+        /* Hover (Quando passa o mouse e pode clicar) */
+        .fc-today-button:not(:disabled):hover {
+            background-color: #0b5ed7 !important;  /* Azul um pouco mais escuro */
+        }
+
+        /* Bloqueado (Quando já é hoje): Mantém a cor azul, só reduz a opacidade */
+        .fc-today-button:disabled {
+            background-color: #0d6efd !important;
+            color: white !important;
+            opacity: 0.65 !important;              /* Fica azul "apagado" */
+            cursor: default !important;
+            box-shadow: none !important;
+            transform: none !important;
+        }
+
+        /* Título do Calendário */
+        .fc-toolbar-title {
+            font-size: 1.35rem !important;
+            font-weight: 700;
+            color: #2c3e50;
+            text-transform: capitalize;
+        }
+
+        /* Eventos */
+        .fc-daygrid-event {
+            border-radius: 4px;
+            padding: 2px 5px;
+            font-size: 0.85rem;
+            margin-top: 2px;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* Botão Circular e Bordas Coloridas */
+        .btn-circle { width: 40px; height: 40px; border-radius: 50%; padding: 0; display: inline-flex; justify-content: center; align-items: center; }
+        .border-left-primary { border-left: 5px solid #0d6efd; }
+        .border-left-success { border-left: 5px solid #198754; }
+
+        /* Botões roxos (Apagar) */
+        .btn-purple{
+            background-color: #6f42c1;
+            border: 1px solid #6f42c1;
+            color: #fff;
+            font-weight: 700;
+        }
+        .btn-purple:hover{
+            background-color: #5a35a0;
+            border-color: #5a35a0;
+            color: #fff;
+        }
+        .btn-outline-purple{
+            color: #6f42c1;
+            border: 2px solid #6f42c1;
+            background: transparent;
+            font-weight: 700;
+        }
+        .btn-outline-purple:hover{
+            background: #6f42c1;
+            color: #fff;
+        }
+        
+        /* AUMENTAR FONTE DOS DIAS */
+        .fc-daygrid-day-number {
+            font-size: 1.1rem !important; /* Aumenta o número */
+            color: #0d6efd; /* Azul para destaque */
+            font-weight: bold;
+            text-decoration: none !important;
+            padding: 8px; /* Mais espaço para clicar */
+        }
+        
+        /* Aumentar cabeçalho (SEG, TER...) */
+        .fc-col-header-cell-cushion {
+            font-size: 0.95rem !important;
+            padding-bottom: 5px;
+        }
+
+    
+        /* ==============================
+           POLIMENTO (MÊS / SEMANA / DIA)
+           ============================== */
+
+        /* Remove o "amarelão" padrão e destaca o HOJE de um jeito limpo */
+        .fc .fc-day-today {
+            background: rgba(13,110,253,0.05) !important;
+        }
+
+        /* Dia (número) - estilo mais profissional (sem tudo azul) */
+        .fc .fc-daygrid-day-number {
+            font-size: 0.95rem !important;
+            color: #374151 !important;
+            font-weight: 600;
+            text-decoration: none !important;
+            padding: 8px;
+        }
+
+        /* Bolinha azul no número do dia de HOJE */
+        .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+            background: #0d6efd;
+            color: #fff !important;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            margin: 6px;
+        }
+
+        /* Semana/Dia: destaca a coluna de HOJE */
+        .fc .fc-timegrid-col.fc-day-today {
+            background: rgba(13,110,253,0.05) !important;
+        }
+
+        /* Grade mais "quadradinha" e legível */
+        .fc .fc-timegrid-slot {
+            height: 2.35em;
+        }
+        .fc .fc-timegrid-axis-cushion {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+
+        /* Eventos com cara mais "sistema" */
+        .fc .fc-event {
+            border-radius: 10px;
+            border-left-width: 4px !important;
+        }
+        .fc .fc-timegrid-event {
+            padding: 4px 6px;
+        }
+        .fc .fc-timegrid-event .fc-event-time {
+            font-weight: 700;
+        }
+        .fc .fc-daygrid-event {
+            border-radius: 8px;
+            padding: 3px 6px;
+            border: none;
+        }
+        .fc .fc-daygrid-event-dot {
+            display: none;
+        }
+
+        /* Hover para deixar claro que dá pra clicar no dia */
+        .fc .fc-daygrid-day:hover {
+            background: rgba(0,0,0,0.02);
+            cursor: pointer;
+        }
+
+        /* --- Largura do painel: mais largo que o container padrão --- */
+        .page-container { max-width: 1600px; }
+        
+        /* Destaque de HOJE: azul discreto (no lugar do amarelo padrão) */
+        .fc .fc-daygrid-day.fc-day-today {
+            background: rgba(13, 110, 253, 0.08) !important;
+        }
+        .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+            background: #0d6efd;
+            color: #fff !important;
+            border-radius: 999px;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 6px;
+            padding: 0 !important;
+        }
+
+        /* TimeGrid (semana/dia): destaque sutil na coluna do "hoje" */
+        .fc .fc-timegrid-col.fc-day-today {
+            background: rgba(13, 110, 253, 0.05) !important;
+        }
+
+        /* Month view: deixa o texto do evento quebrar linha e não ficar “cortado” */
+        .fc .fc-daygrid-event .fc-event-time,
+        .fc .fc-daygrid-event .fc-event-title {
+            white-space: normal !important;
+        }
+        .fc .fc-daygrid-event {
+            line-height: 1.15;
+        }
+
+    
+        /* Pacientes: manter em lista vertical (sem grid) */
+        .patients-list { display: block; }
+
+    
+/* ====== Modal Gerenciar Agenda (em massa) ====== */
+.gm-scrollbox{
+  max-height: 420px;
+  overflow: auto;
+  padding-right: .25rem;
+}
+.gm-empty-state{
+  height: 100%;
+  min-height: 360px;
+  border: 1px dashed rgba(13,110,253,.35);
+  background: rgba(13,110,253,.03);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+}
+.gm-empty-state i{
+  font-size: 2rem;
+  opacity: .85;
+}
+.gm-patient-item{
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 16px;
+  padding: 14px 14px;
+  background: #fff;
+}
+.gm-patient-item:hover{
+  background: rgba(13,110,253,.03);
+  border-color: rgba(13,110,253,.25);
+}
+
+/* Avatar em bolinha (iniciais) */
+.avatar-circle{
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  letter-spacing: .5px;
+  background: rgba(111,66,193,.12);
+  color: #6f42c1;
+  flex: 0 0 auto;
+  user-select: none;
+}
+.avatar-circle.sm{ width: 34px; height: 34px; font-size: .85rem; }
+.avatar-circle.lg{ width: 44px; height: 44px; font-size: 1rem; }
+
+
+/* Avatar com foto (img) */
+.avatar-img{
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: rgba(108,117,125,.15);
+  flex: 0 0 auto;
+  display: block;
+}
+.avatar-img.sm{ width: 34px; height: 34px; }
+.avatar-img.lg{ width: 44px; height: 44px; }
+
+.gm-avatar{ width: 40px; height: 40px; border-radius: 999px; display:flex; align-items:center; justify-content:center;
+  font-weight: 900; background: rgba(13,110,253,.10); color: #0d6efd; flex: 0 0 auto; user-select:none; }
+.gm-avatar.lg{ width: 46px; height: 46px; font-size: 1.05rem; }
+
+.gm-section-title{
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.gm-selected-pill{
+  font-size: .85rem;
+  background: rgba(13,110,253,.08);
+  border: 1px solid rgba(13,110,253,.18);
+  border-radius: 999px;
+  padding: .25rem .6rem;
+}
+.gm-table-wrap{
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.gm-footer-sticky{
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+.gm-rec-card{
+  border: 1px solid rgba(0,0,0,.08);
+  border-radius: 18px;
+  padding: 14px;
+  background: #fff;
+}
+.gm-rec-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap: 10px;
+}
+.gm-rec-day{
+  font-weight: 900;
+  font-size: 1rem;
+}
+.gm-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.35rem;
+  padding:.25rem .55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(0,0,0,.12);
+  background: rgba(0,0,0,.02);
+  font-size: .85rem;
+}
+.gm-muted{
+  color: rgba(0,0,0,.55);
+  font-size: .85rem;
+}
+.gm-inline{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:flex-end;
+}
+.gm-inline .form-control, .gm-inline .form-select{
+  border-radius: 12px;
+}
+.gm-adv{
+  background: rgba(0,0,0,.02);
+  border: 1px dashed rgba(0,0,0,.15);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+
+/* -----------------------------
+   Mobile fixes (Dashboard)
+------------------------------*/
+.agenda-actions{ flex-wrap: wrap; }
+
+@media (max-width: 576px){
+  /* Navbar */
+  .navbar .navbar-brand{ font-size: 1.15rem !important; }
+  .nav-mobile-info{ min-width: 0; }
+  .nav-mobile-info span{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .navbar .btn{ font-size: 0.85rem; padding: 0.25rem 0.75rem; }
+
+  /* Card header + action buttons */
+  .card-header{ flex-wrap: wrap; gap: 12px; }
+  .card-header h5{ font-size: 1.15rem; }
+  .agenda-actions{ width: 100%; }
+  .agenda-actions .btn{
+    flex: 1 1 0;
+    min-width: 140px;
+    padding: 0.55rem 0.9rem !important;
+    font-size: 0.95rem;
+  }
+  .agenda-actions .btn i{ margin-right: 0.35rem !important; }
+
+  /* FullCalendar toolbar */
+  .fc .fc-header-toolbar{ margin-bottom: 1rem; }
+  .fc .fc-toolbar{ flex-wrap: wrap; gap: 8px; }
+  .fc .fc-toolbar-chunk{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .fc .fc-toolbar-title{
+    width: 100%;
+    text-align: center;
+    font-size: 1.2rem !important;
+    margin: 4px 0;
+  }
+  .fc .fc-button, .fc .fc-today-button{
+    padding: 6px 10px !important;
+    font-size: 0.85rem !important;
+  }
+  .fc .fc-button-group{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .fc .fc-button-group > .fc-button{
+    border-radius: 10px !important;
+  }
+}
+
+
+/* Mobile tweaks for navbar */
+@media (max-width: 576px) {
+  .navbar-brand { font-size: 1.05rem !important; }
+  .nav-mobile-info { min-width: 0; }
+  .nav-mobile-info .msg-line1 { font-size: 0.95rem; opacity: 0.95; }
+  .nav-mobile-info .msg-line2 { font-size: 1.05rem; }
+  #logoutBtn { padding-left: 0.9rem !important; padding-right: 0.9rem !important; }
+}
+
+
+/* Navbar mobile layout */
+@media (max-width: 576px) {
+  .msg-line1 { font-size: 0.95rem; opacity: 0.95; }
+  .msg-line2 { font-size: 1.05rem; }
+  #logoutBtnMobile { padding-left: 0.9rem !important; padding-right: 0.9rem !important; }
+}
+
+</style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 shadow-sm" style="padding: 7px 0;">
+  <div class="container-fluid px-3 px-md-4 position-relative">
+
+    {# ---------------- Mobile layout (xs/sm) ---------------- #}
+    <div class="d-flex d-md-none w-100 flex-column">
+      <div class="d-flex justify-content-between align-items-center">
+        <a class="navbar-brand fw-bold text-nowrap p-0 m-0" href="#" style="font-size: 1.1rem;">
+          <i class="fas fa-brain me-2"></i> BenaSpma
+        </a>
+        <span class="text-white fw-bold text-nowrap" style="line-height: 1.1;">Dra. Ariela</span>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-end mt-1">
+        <div class="text-white fw-semibold" style="line-height: 1.30; font-size: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;position: relative; top: -2px;">
+          {{ mensagem }}
+        </div>
+
+        <a href="/logout" class="btn btn-outline-light btn-sm px-3 rounded-pill text-nowrap" id="logoutBtnMobile">
+          Sair
+        </a>
+      </div>
+    </div>
+
+    {# ---------------- Desktop layout (md+) ---------------- #}
+    <a class="navbar-brand fw-bold text-nowrap fs-4 me-2 d-none d-md-inline-flex align-items-center" href="#">
+      <i class="fas fa-brain me-2"></i> BenaSpma
+    </a>
+
+    <div class="d-none d-md-flex align-items-center position-absolute start-50 translate-middle-x">
+      <span class="text-white fw-bold" style="font-size: 1.7rem; letter-spacing: 0.5px;">
+        {{ mensagem }}
+      </span>
+    </div>
+
+    <div class="ms-auto d-none d-md-flex align-items-center">
+      <span class="text-white me-3 fw-bold" style="font-size: 1.25rem;">
+        Dra. Ariela
+      </span>
+      <a href="/logout" class="btn btn-outline-light btn-sm px-3 rounded-pill text-nowrap" id="logoutBtnDesktop">
+        Sair
+      </a>
+    </div>
+
+  </div>
+</nav>
+
+<div class="container-fluid px-4 page-container">
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row g-4">
+
+<div class="col-12">
+            <div class="card border-left-primary">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="m-0 fw-bold text-primary"><i class="far fa-calendar-alt me-2"></i> Agenda</h5>
+
+                    <div class="d-flex gap-2 agenda-actions">
+                        <button id="btnAbrirModal" class="btn btn-primary btn-sm rounded-pill px-3 py-2 shadow-sm fw-bold" type="button">
+                            <i class="fas fa-plus fa-sm me-2"></i> Agendar
+                        </button>
+                        <button id="btnGerenciarAgenda" class="btn btn-outline-primary btn-sm rounded-pill px-3 py-2 shadow-sm fw-bold" type="button">
+                            <i class="fas fa-sliders-h fa-sm me-2"></i> Gerenciar
+                        </button>
+                    </div>
+
+</div>
+                <div class="card-body p-3 p-lg-4">
+                    <div id='calendar'></div>
+                </div>
+            </div>
+        </div>
+
+<div class="col-12">
+            <div class="card border-left-success">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="m-0 fw-bold text-success">
+                        <i class="fas fa-users me-2"></i>Pacientes
+                    </h5>
+                    <a href="/criar_paciente" class="btn btn-success btn-circle shadow-sm" title="Novo Paciente">
+                        <i class="fas fa-plus"></i>
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush patients-list">
+                        {% if pacientes %}
+                            {% for p in pacientes[:10] %}
+                            <a href="{{ url_for('ver_paciente', id=p.id) }}" class="list-group-item list-group-item-action border-0 py-3 px-4 d-flex align-items-center gap-3 flex-grow-1" style="text-decoration:none;">
+                                {% set _foto = (p.foto_perfil or '').strip() %}
+                                {% if _foto and _foto|lower != 'default.jpg' %}
+                                  <img class="avatar-img sm" src="{{ url_for('static', filename='uploads/' ~ _foto) }}" alt="Foto de {{ p.nome }}">
+                                {% else %}
+                                  <div class="avatar-circle sm">
+                                    {% set _n = (p.nome or '').strip().split() %}
+                                    {% if _n|length == 0 %}👤{% elif _n|length == 1 %}{{ _n[0][:1]|upper }}{% else %}{{ (_n[0][:1] ~ _n[-1][:1])|upper }}{% endif %}
+                                  </div>
+                                {% endif %}
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-dark" style="font-size: 1.35rem;">
+                                        {{ p.nome }}
+                                    </div>
+                                    
+                                    <div class="text-muted mt-1" style="font-size: 1.1rem;">
+                                        <i class="fab fa-whatsapp me-1 text-success"></i> {{ p.telefone }}
+                                    </div>
+                                </div>
+                                <div class="ms-auto bg-light rounded-circle p-2 text-muted">
+                                    <i class="fas fa-chevron-right fa-xs"></i>
+                                </div>
+                            </a>
+                            {% endfor %}
+                            <div class="p-3 text-center bg-light" style="grid-column: 1 / -1;">
+                                <span class="text-muted small fw-bold">Total: {{ pacientes|length }} Pacientes</span>
+                            </div>
+                        {% else %}
+                            <div class="text-center p-5 text-muted" style="grid-column: 1 / -1;">
+                                <i class="fas fa-user-slash fa-2x mb-3 opacity-25"></i><br>
+                                <small>Nenhum paciente ainda.</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+</div>
+</div>
+
+<div class="modal fade" id="modalNovoPaciente" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title fw-bold">Novo Paciente</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/novo_paciente" method="POST">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+                <label class="form-label text-muted small fw-bold text-uppercase">Nome Completo</label>
+                <input type="text" name="nome" class="form-control form-control-lg bg-light border-0" required>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small fw-bold text-uppercase">Telefone</label>
+                    <input type="text" name="telefone" class="form-control bg-light border-0">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label text-muted small fw-bold text-uppercase">Nascimento</label>
+                    <input type="date" name="data_nascimento" class="form-control bg-light border-0">
+                </div>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-success px-4">Salvar</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalAgendar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold"><i class="far fa-calendar-plus me-2"></i>Agendar Sessão</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form action="/novo_agendamento" method="POST" id="formAgendar">
+        <!-- paciente escolhido (step 1) -->
+        <input type="hidden" name="paciente_id" id="amPacienteId" value="">
+        <!-- tipo do agendamento (unico / grade) -->
+        <input type="hidden" name="tipo_agendamento" id="inputTipoAgendamento" value="unico">
+
+                <!-- duração (min) usada pelo backend; sincronizada a partir da UI -->
+        <input type="hidden" name="duracao" id="amDuracaoHidden" value="50">
+
+<div class="modal-body p-4">
+          <!-- STEP 1: escolher paciente -->
+          <div id="amStepPatients">
+            <label class="form-label text-muted small fw-bold text-uppercase">Buscar paciente</label>
+            <input id="amPatientSearch" type="text" class="form-control form-control-lg bg-light border-0" placeholder="Digite um nome...">
+
+            <div id="amPatientsList" class="mt-3 gm-scrollbox">
+              <!-- preenchido via JS -->
+            </div>
+
+            <div class="text-muted small mt-2">
+            </div>
+          </div>
+
+          <!-- STEP 2: escolher tipo (única / recorrente) e preencher dados -->
+          <div id="amStepSchedule" class="d-none">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <button id="amBack" type="button" class="btn btn-light rounded-pill px-3">
+                <i class="fas fa-arrow-left me-1"></i> Pacientes
+              </button>
+
+              <div class="d-flex align-items-center gap-3">
+                <div class="position-relative flex-shrink-0" aria-hidden="true">
+                  <img id="amPatientAvatarImg" class="avatar-img lg d-none" alt="">
+                  <div id="amPatientAvatarFallback" class="avatar-circle lg">👤</div>
+                </div>
+                <div class="me-1">
+                  <div id="amPatientName" class="fw-bold" style="font-size: 1.05rem;">—</div>
+                  <div id="amPatientPhone" class="text-muted small">—</div>
+                </div>
+              </div>
+            </div>
+
+            <ul class="nav nav-pills nav-fill mb-4 p-1 bg-light rounded-pill" id="pills-tab" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active rounded-pill fw-bold" id="pills-unico-tab" data-bs-toggle="pill" data-bs-target="#pills-unico" type="button" role="tab" onclick="setTipo('unico')">
+                  <i class="fas fa-calendar-day me-2"></i>Sessão Única
+                </button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link rounded-pill fw-bold" id="pills-grade-tab" data-bs-toggle="pill" data-bs-target="#pills-grade" type="button" role="tab" onclick="setTipo('grade')">
+                  <i class="fas fa-sync-alt me-2"></i>Recorrência / Grade
+                </button>
+              </li>
+            </ul>
+
+            <div class="tab-content" id="pills-tabContent">
+              <div class="tab-pane fade show active" id="pills-unico" role="tabpanel">
+                <div class="row g-3 align-items-end">
+                  <div class="col-md-8">
+                    <label class="form-label fw-bold">Data e Hora</label>
+                    <input type="datetime-local" name="data_hora_unica" id="data_hora_unica" class="form-control form-control-lg">
+                  </div>
+
+                  <div class="col-md-4">
+                    <label class="form-label fw-bold">Duração (min)</label>
+                    <input type="number" id="amDuracaoUnico" name="duracao" class="form-control form-control-lg" value="50" step="5" min="5">
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-pane fade" id="pills-grade" role="tabpanel">
+                <div class="alert alert-info py-2 small">
+                  <i class="fas fa-info-circle me-1"></i> Configure a recorrência e os horários da semana.
+                </div>
+
+                <div class="row mb-3">
+                  <div class="col-5">
+                    <label class="form-label fw-bold small text-uppercase">Início:</label>
+                    <input type="date" name="data_inicio_ciclo" id="data_inicio_ciclo" class="form-control">
+                  </div>
+                  <div class="col-7">
+                    <label class="form-label fw-bold small text-uppercase">Repetir por:</label>
+                    <div class="input-group">
+                      <input type="number" name="qtd_repeticao" class="form-control" value="1" min="1" max="24">
+                      <select name="unidade_repeticao" class="form-select bg-light fw-bold" style="max-width: 120px;">
+                        <option value="semanas" selected>Semanas</option>
+                        <option value="meses">Meses</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+            <div class="row mb-3">
+              <div class="col-12">
+                <label class="form-label">Duração (min)</label>
+                <input type="number" id="amDuracaoGrade" name="duracao_ui_grade" class="form-control" value="50" step="5" min="5">
+              </div>
+            </div>
+
+                <div class="card bg-light border-0">
+                  <div class="card-body p-2">
+                    <div class="d-flex flex-column gap-2">
+                      {% set dias = [
+                          ('Segunda', 0), ('Terça', 1), ('Quarta', 2),
+                          ('Quinta', 3), ('Sexta', 4), ('Sábado', 5),
+                          ('Domingo', 6)
+                      ] %}
+                      {% for nome_dia, num_dia in dias %}
+                      <div class="row align-items-center g-2 bg-white p-2 rounded border-bottom">
+                        <div class="col-4">
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="check_dia_{{ num_dia }}" id="chk_{{ num_dia }}" onchange="toggleHora('{{ num_dia }}')">
+                            <label class="form-check-label fw-bold text-dark" for="chk_{{ num_dia }}">
+                              {{ nome_dia }}
+                            </label>
+                          </div>
+                        </div>
+                        <div class="col-8">
+                          <input type="time" name="hora_dia_{{ num_dia }}" id="time_{{ num_dia }}" class="form-control form-control-sm" disabled>
+                        </div>
+                      </div>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="amFooter" class="modal-footer border-0 bg-light d-none">
+          <button type="button" class="btn btn-link text-muted text-decoration-none" data-bs-dismiss="modal">Cancelar</button>
+          <button id="btnConfirmAgendar" type="submit" class="btn btn-primary px-4 fw-bold shadow-sm" disabled>
+            Confirmar Agendamento
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="modalEvento" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-dark text-white">
+        <div class="d-flex align-items-center gap-3 w-100">
+          <div class="position-relative flex-shrink-0" aria-hidden="true">
+            <img id="evtAvatarImg" class="avatar-img lg d-none" alt="">
+            <div id="evtAvatarFallback" class="avatar-circle lg">👤</div>
+          </div>
+          <div class="me-3">
+            <h5 class="modal-title fw-bold mb-0" id="evtTitle">Agendamento</h5>
+            <small class="opacity-75" id="evtMeta">—</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <div class="text-muted small fw-bold text-uppercase">Status</div>
+            <span id="evtStatusBadge" class="badge rounded-pill bg-secondary">—</span>
+          </div>
+          <div class="text-end">
+            <div class="text-muted small fw-bold text-uppercase">Duração</div>
+            <div id="evtDuracao" class="fw-bold">—</div>
+          </div>
+        </div>
+
+        <div class="collapse" id="collapseRemarcar">
+          <div class="bg-light rounded-3 p-3">
+            <div class="mb-3">
+              <label class="form-label text-muted small fw-bold text-uppercase">Novo início</label>
+              <input id="evtNovaData" type="datetime-local" class="form-control bg-white border-0">
+            </div>
+            <div class="mb-3">
+              <label class="form-label text-muted small fw-bold text-uppercase">Duração (min)</label>
+              <input id="evtNovaDuracao" type="number" class="form-control bg-white border-0" step="5" min="5">
+            </div>
+            <button id="btnSalvarRemarcar" type="button" class="btn btn-primary w-100">
+              Salvar remarcação
+            </button>
+          </div>
+        </div>
+      </div>
+
+        <div class="modal-footer border-0 justify-content-between">
+        <button id="btnApagar" type="button" class="btn btn-sm" 
+                style="color: #6f42c1; border: 1px solid #6f42c1;"
+                onmouseover="this.style.backgroundColor='#6f42c1'; this.style.color='white';"
+                onmouseout="this.style.backgroundColor='transparent'; this.style.color='#6f42c1';">
+            <i class="fas fa-trash-alt me-1"></i> Apagar
+        </button>
+
+        <div class="d-flex gap-2">
+            <button id="btnRemarcar" type="button" class="btn btn-outline-primary">
+                Remarcar
+            </button>
+            <button id="btnCancelar" type="button" class="btn btn-outline-danger">
+                Cancelar
+            </button>
+            <button id="btnFinalizar" type="button" class="btn btn-success px-4">
+                <i class="fas fa-check me-1"></i> Finalizar
+            </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- =========================
+     Gerenciar agenda (em massa)
+========================== -->
+<div class="modal fade" id="modalGerenciarAgenda" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <div class="d-flex align-items-center gap-2">
+          <i class="fas fa-sliders-h"></i>
+          <h5 class="modal-title fw-bold mb-0">Gerenciar Agenda</h5>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body p-0">
+        <!-- Etapa 1: lista de pacientes -->
+        
+<div id="gmStepPatients" class="p-4">
+  <div class="row g-4">
+    <div class="col-12">
+      <label class="form-label text-muted small fw-bold text-uppercase">Buscar paciente</label>
+      <input id="gmPatientSearch" type="text" class="form-control form-control-lg bg-light border-0" placeholder="Digite um nome...">
+
+      <div id="gmPatientsList" class="mt-3 gm-scrollbox">
+        <!-- preenchido via JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+        <!-- Etapa 2: visão do paciente -->
+        <div id="gmStepPatient" class="d-none">
+          <div class="p-4 border-bottom gm-patient-top">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <button id="gmBack" type="button" class="btn btn-light rounded-pill px-3">
+                  <i class="fas fa-arrow-left me-1"></i> Pacientes
+                </button>
+
+                <div class="d-flex align-items-center gap-3">
+                  <div class="position-relative flex-shrink-0" aria-hidden="true">
+                  <img id="gmPatientAvatarImg" class="avatar-img lg d-none" alt="">
+                  <div id="gmPatientAvatarFallback" class="gm-avatar lg">👤</div>
+                </div>
+                  <div class="ms-1">
+                    <div id="gmPatientName" class="fw-bold" style="font-size: 1.2rem;">—</div>
+                    <div id="gmPatientMeta" class="text-muted small">—</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4">
+            <div class="gm-section-title">Remarcação por padrão semanal</div>
+
+<div id="gmRecurring" class="d-grid gap-3">
+              <!-- preenchido via JS -->
+            </div>
+
+            <hr class="my-4">
+
+            
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+  <div class="gm-section-title mb-0">Sessões futuras</div>
+
+  <div class="d-flex align-items-center flex-wrap gap-2">
+    <button id="gmSelectAll" type="button" class="btn btn-outline-secondary btn-sm rounded-pill">Selecionar tudo</button>
+    <button id="gmClear" type="button" class="btn btn-outline-secondary btn-sm rounded-pill">Limpar</button>
+
+    <div class="gm-selected-pill">
+      <span id="gmSelectedCount">0</span> selecionadas
+    </div>
+  </div>
+</div>
+
+            <div id="gmSessionsEmpty" class="text-center text-muted py-4 d-none">
+              Nenhuma sessão futura encontrada.
+            </div>
+
+            <div class="table-responsive gm-table-wrap">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width:44px;"></th>
+                    <th>Data/Hora</th>
+                    <th style="width:120px;">Duração</th>
+                    <th style="width:140px;">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="gmSessionsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="p-4 border-top bg-white gm-footer-sticky">
+            <div class="d-flex flex-column flex-lg-row gap-2 justify-content-between align-items-stretch align-items-lg-center">
+<div class="d-flex gap-2 flex-wrap">
+                <button id="gmCancelSelected" type="button" class="btn btn-outline-danger rounded-pill px-3" disabled>
+                  <i class="fas fa-ban me-1"></i> Cancelar selecionados
+                </button>
+                <button id="gmDeleteSelected" type="button" class="btn btn-purple rounded-pill px-3" disabled>
+                  <i class="fas fa-trash me-1"></i> Apagar selecionados
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  try {
+    // ---------- Modal (novo agendamento) ----------
+    const calendarEl = document.getElementById('calendar');
+    const modalAgendarEl = document.getElementById('modalAgendar');
+    const btnAbrir = document.getElementById('btnAbrirModal');
+    // ---------- Modal Gerenciar Agenda (em massa) ----------
+    const btnGerenciarAgenda = document.getElementById('btnGerenciarAgenda');
+    const gmEl = document.getElementById('modalGerenciarAgenda');
+    const gmModal = gmEl ? new bootstrap.Modal(gmEl) : null;
+
+    const gmStepPatients = document.getElementById('gmStepPatients');
+    const gmStepPatient = document.getElementById('gmStepPatient');
+    const gmPatientSearch = document.getElementById('gmPatientSearch');
+    const gmPatientsList = document.getElementById('gmPatientsList');
+
+    const gmBack = document.getElementById('gmBack');
+    const gmPatientName = document.getElementById('gmPatientName');
+    const gmPatientMeta = document.getElementById('gmPatientMeta');
+    const gmPatientAvatarImg = document.getElementById('gmPatientAvatarImg');
+    const gmPatientAvatarFallback = document.getElementById('gmPatientAvatarFallback');
+
+    const gmRecurring = document.getElementById('gmRecurring');
+    const gmSessionsTbody = document.getElementById('gmSessionsTbody');
+    const gmSessionsEmpty = document.getElementById('gmSessionsEmpty');
+
+    const gmSelectAll = document.getElementById('gmSelectAll');
+    const gmClear = document.getElementById('gmClear');
+
+    const gmSelectedCount = document.getElementById('gmSelectedCount');
+    const gmCancelSelected = document.getElementById('gmCancelSelected');
+    const gmDeleteSelected = document.getElementById('gmDeleteSelected');
+
+    const GM_WEEKDAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+    const gmState = {
+      patient: null,
+      sessions: [],
+      selected: new Set(),
+      searchTimer: null
+    };
+
+    function gmWeekdayOptionsHtml(selectedIdx) {
+      return GM_WEEKDAYS.map((w, i) => `<option value="${i}" ${i === selectedIdx ? 'selected' : ''}>${w}</option>`).join('');
+    }
+
+    function gmFormatDateTimeBR(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('pt-BR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).replace(',', '');
+      } catch {
+        return iso;
+      }
+    }
+
+    function gmTimeHHMM(iso) {
+      const d = new Date(iso);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function gmIsoToWeekday(iso) {
+      // JS: 0=Dom..6=Sáb | Python: 0=Seg..6=Dom
+      const js = new Date(iso).getDay();
+      return (js + 6) % 7;
+    }
+
+    function gmSetStep(step) {
+      if (!gmStepPatients || !gmStepPatient) return;
+
+      const isPatients = step === 'patients';
+      gmStepPatients.classList.toggle('d-none', !isPatients);
+      gmStepPatient.classList.toggle('d-none', isPatients);
+
+      // Limpa seleção visual ao trocar de etapa
+      if (isPatients) {
+        gmState.patient = null;
+        gmState.sessions = [];
+        gmState.selected = new Set();
+        gmRenderSelectedState();
+      }
+    }
+
+    async function gmFetchJSON(url, options) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || `Erro HTTP ${res.status}`);
+  }
+  return data;
+}
+
+// ===================== PACIENTES CACHE (shared: Gerenciar + Agendar)
+let PATIENTS_CACHE = null;
+let PATIENTS_CACHE_AT = 0;
+let PATIENTS_LOADING = null;
+
+function normalizeStr(s) {
+  return (s || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function filterPatientsLocal(list, q) {
+  const qq = normalizeStr(q || '');
+  if (!qq) return list || [];
+  return (list || []).filter(p => {
+    const nome = normalizeStr(p.nome || '');
+    const tel  = normalizeStr(p.telefone || '');
+    return nome.includes(qq) || tel.includes(qq);
+  });
+}
+
+function loadPatientsFromSession() {
+  try {
+    const raw = sessionStorage.getItem('patientsCacheV2');
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.list)) {
+      PATIENTS_CACHE = parsed.list;
+      PATIENTS_CACHE_AT = parsed.at || 0;
+    }
+  } catch (_) {}
+}
+
+function savePatientsToSession(list) {
+  try {
+    sessionStorage.setItem('patientsCacheV2', JSON.stringify({ at: Date.now(), list: list || [] }));
+  } catch (_) {}
+}
+
+async function primePatients(force = false) {
+  const STALE_MS = 2 * 60 * 1000; // 2 min
+  const isStale = (Date.now() - (PATIENTS_CACHE_AT || 0)) > STALE_MS;
+
+  if (!force && PATIENTS_CACHE && !isStale) return PATIENTS_CACHE;
+  if (PATIENTS_LOADING) return PATIENTS_LOADING;
+
+  PATIENTS_LOADING = (async () => {
+    const data = await gmFetchJSON('/api/pacientes', { headers: { 'Accept': 'application/json' } });
+    const list = Array.isArray(data) ? data : [];
+    PATIENTS_CACHE = list;
+    PATIENTS_CACHE_AT = Date.now();
+    savePatientsToSession(list);
+    PATIENTS_LOADING = null;
+    return list;
+  })().catch(err => {
+    PATIENTS_LOADING = null;
+    throw err;
+  });
+
+  return PATIENTS_LOADING;
+}
+
+// carrega cache imediatamente e faz prefetch em background (remove o "delayzinho" ao abrir modais)
+loadPatientsFromSession();
+window.addEventListener('DOMContentLoaded', () => { primePatients(false).catch(() => {}); });
+
+function gmInitials(name){
+      try{
+        const s = String(name || '').trim();
+        if (!s) return '👤';
+        const parts = s.split(/\s+/).filter(Boolean);
+        if (parts.length === 1) return parts[0].slice(0,1).toUpperCase();
+        return (parts[0].slice(0,1) + parts[parts.length-1].slice(0,1)).toUpperCase();
+      }catch{
+        return '👤';
+      }
+    }
+
+    function gmRenderPatients(pacientes) {
+      if (!gmPatientsList) return;
+
+      if (!pacientes || pacientes.length === 0) {
+        gmPatientsList.innerHTML = `
+          <div class="text-muted text-center py-4">
+            Nenhum paciente encontrado.
+          </div>
+        `;
+        return;
+      }
+
+      gmPatientsList.innerHTML = pacientes.map(p => `
+        <div class="gm-patient-item d-flex align-items-center justify-content-between gap-3 mb-2">
+          <div class="d-flex align-items-center gap-3 min-w-0">
+          ${p.foto_url ? `<img class="avatar-img" src="${p.foto_url}" alt="">` : `<div class="gm-avatar" aria-hidden="true">${gmInitials(p.nome)}</div>`}
+          <div class="min-w-0">
+            <div class="fw-bold text-truncate">${p.nome || '—'}</div>
+            <div class="text-muted small">${p.telefone || ""}</div>
+          </div>
+        </div>
+          <button class="btn btn-primary btn-sm rounded-pill px-3 gm-open-patient" data-pid="${p.id}">
+            Abrir
+          </button>
+        </div>
+      `).join('');
+
+      gmPatientsList.querySelectorAll('.gm-open-patient').forEach(btn => {
+        btn.addEventListener('click', () => gmOpenPatient(parseInt(btn.dataset.pid, 10)));
+      });
+    }
+
+    async function gmLoadPatients(q) {
+      // render imediato (cache) + atualização em background se necessário
+      if (PATIENTS_CACHE) {
+        gmRenderPatients(filterPatientsLocal(PATIENTS_CACHE, q));
+      }
+
+      try {
+        const list = await primePatients(false);
+        gmRenderPatients(filterPatientsLocal(list, q));
+      } catch (_) {
+        // se falhar, fica com o que tiver em cache
+        if (!PATIENTS_CACHE) gmRenderPatients([]);
+      }
+    }
+
+    function gmRenderSelectedState() {
+      const count = gmState.selected.size;
+      if (gmSelectedCount) gmSelectedCount.textContent = String(count);
+
+      const has = count > 0;
+      if (gmCancelSelected) gmCancelSelected.disabled = !has;
+      if (gmDeleteSelected) gmDeleteSelected.disabled = !has;
+    }
+
+    function gmToggleSelected(id, checked) {
+      if (checked) gmState.selected.add(id);
+      else gmState.selected.delete(id);
+      gmRenderSelectedState();
+    }
+
+    function gmRenderSessionsTable() {
+      if (!gmSessionsTbody || !gmSessionsEmpty) return;
+
+      gmSessionsTbody.innerHTML = '';
+      gmSessionsEmpty.classList.add('d-none');
+
+      const sessions = gmState.sessions || [];
+      if (sessions.length === 0) {
+        gmSessionsEmpty.classList.remove('d-none');
+        return;
+      }
+
+      for (const s of sessions) {
+        const checked = gmState.selected.has(s.id) ? 'checked' : '';
+        const status = s.status || 'Agendado';
+        const badgeClass = status === 'Agendado' ? 'bg-primary'
+                          : status === 'Cancelado' ? 'bg-danger'
+                          : status === 'Finalizado' ? 'bg-success'
+                          : 'bg-secondary';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <input class="form-check-input gm-sel" type="checkbox" data-id="${s.id}" ${checked}>
+          </td>
+          <td class="fw-semibold">${gmFormatDateTimeBR(s.data_hora)}</td>
+          <td>${(s.duracao || 50)} min</td>
+          <td><span class="badge rounded-pill ${badgeClass}">${status}</span></td>
+        `;
+        gmSessionsTbody.appendChild(tr);
+      }
+
+      gmSessionsTbody.querySelectorAll('.gm-sel').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const id = parseInt(chk.dataset.id, 10);
+          gmToggleSelected(id, chk.checked);
+        });
+      });
+
+      gmRenderSelectedState();
+    }
+
+    function gmBuildRecurringGroups() {
+      const active = (gmState.sessions || []).filter(s => {
+        const st = (s.status || 'Agendado').trim();
+        return st !== 'Cancelado' && st !== 'Finalizado';
+      });
+
+      const byDay = new Map(); // weekday -> Map(time -> {ids,nextIso,count})
+      for (const s of active) {
+        const wd = gmIsoToWeekday(s.data_hora);
+        const t = gmTimeHHMM(s.data_hora);
+
+        if (!byDay.has(wd)) byDay.set(wd, new Map());
+        const mapTime = byDay.get(wd);
+
+        if (!mapTime.has(t)) {
+          mapTime.set(t, { ids: [], nextIso: s.data_hora, count: 0 });
+        }
+        const g = mapTime.get(t);
+        g.ids.push(s.id);
+        g.count += 1;
+
+        // Próxima ocorrência (mínimo)
+        if (new Date(s.data_hora) < new Date(g.nextIso)) g.nextIso = s.data_hora;
+      }
+
+      return byDay;
+    }
+
+    function gmRenderRecurring() {
+      if (!gmRecurring) return;
+
+      gmRecurring.innerHTML = '';
+      const byDay = gmBuildRecurringGroups();
+
+      if (byDay.size === 0) {
+        gmRecurring.innerHTML = `
+          <div class="text-muted">
+            Nenhuma sessão ativa.
+          </div>
+        `;
+        return;
+      }
+
+      // Ordena Seg..Dom (0..6)
+      for (let wd = 0; wd < 7; wd++) {
+        if (!byDay.has(wd)) continue;
+
+        const timesMap = byDay.get(wd);
+        const times = Array.from(timesMap.keys()).sort();
+        const total = Array.from(timesMap.values()).reduce((acc, v) => acc + v.count, 0);
+
+        const card = document.createElement('div');
+        card.className = 'gm-rec-card';
+
+        const chips = times.map(t => {
+          const g = timesMap.get(t);
+          return `<span class="gm-chip"><i class="far fa-clock"></i>${t} <span class="gm-muted">(${g.count})</span></span>`;
+        }).join(' ');
+
+        const blocks = times.map(t => {
+          const g = timesMap.get(t);
+          const idsJson = JSON.stringify(g.ids);
+
+          return `
+            <div class="mt-3">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <span class="gm-chip"><i class="far fa-clock"></i>${t}</span>
+                  <span class="gm-muted">Próxima: <b>${gmFormatDateTimeBR(g.nextIso)}</b></span>
+                  <span class="gm-muted">• ${g.count} sessão(ões)</span>
+                </div>
+              </div>
+
+              <div class="gm-inline mt-2">
+                <div style="min-width: 170px;">
+                  <label class="form-label text-muted small mb-1">Novo horário</label>
+                  <input type="time" class="form-control gm-time-only" value="${t}" data-ids='${idsJson}'>
+                </div>
+                <button class="btn btn-primary rounded-pill px-3 gm-apply-time" data-ids='${idsJson}'>
+                  Atualizar horário
+                </button>
+              </div>
+
+              <div class="gm-inline mt-2">
+                <div style="min-width: 210px;">
+                  <label class="form-label text-muted small mb-1">Novo dia</label>
+                  <select class="form-select gm-new-weekday" data-ids='${idsJson}'>
+                    ${gmWeekdayOptionsHtml(wd)}
+                  </select>
+                </div>
+                <div style="min-width: 170px;">
+                  <label class="form-label text-muted small mb-1">Novo horário</label>
+                  <input type="time" class="form-control gm-new-time" value="${t}" data-ids='${idsJson}'>
+                </div>
+                <button class="btn btn-outline-primary rounded-pill px-3 gm-apply-weekly" data-ids='${idsJson}'>
+                  Reagendar dia + horário
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="gm-rec-head">
+            <div>
+              <div class="gm-rec-day">${GM_WEEKDAYS[wd]}</div>
+              <div class="gm-muted">${times.length} horário(s) • ${total} sessão(ões)</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">${chips}</div>
+          </div>
+          ${blocks}
+        `;
+
+        gmRecurring.appendChild(card);
+      }
+
+      // Bind ações
+      gmRecurring.querySelectorAll('.gm-apply-time').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ids = JSON.parse(btn.dataset.ids || '[]');
+          const input = btn.parentElement.querySelector('.gm-time-only');
+          const time = input ? input.value : '';
+          if (!time) return;
+
+          if (!confirm(`Atualizar o horário de ${ids.length} sessão(ões) para ${time}?`)) return;
+
+          try {
+            btn.disabled = true;
+            await gmBulkAction({ action: 'reschedule_time', ids, time });
+            await gmRefreshPatient();
+          } catch (e) {
+            alert(e.message || 'Erro ao remarcar.');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      gmRecurring.querySelectorAll('.gm-apply-weekly').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const ids = JSON.parse(btn.dataset.ids || '[]');
+          const wrap = btn.closest('.gm-inline') || btn.parentElement;
+          const sel = wrap.querySelector('.gm-new-weekday');
+          const inp = wrap.querySelector('.gm-new-time');
+          const weekday = sel ? parseInt(sel.value, 10) : null;
+          const time = inp ? inp.value : '';
+          if (weekday === null || weekday < 0 || weekday > 6 || !time) return;
+
+          if (!confirm(`Reagendar ${ids.length} sessão(ões) para ${GM_WEEKDAYS[weekday]} ${time}?`)) return;
+
+          try {
+            btn.disabled = true;
+            await gmBulkAction({ action: 'reschedule_weekly', ids, weekday, time });
+            await gmRefreshPatient();
+          } catch (e) {
+            alert(e.message || 'Erro ao remarcar.');
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function gmBulkAction(payload) {
+      return gmFetchJSON('/api/agendamentos/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    async function gmOpenPatient(pid) {
+      const data = await gmFetchJSON(`/api/pacientes/${pid}/agenda_futura`);
+      gmState.patient = data.paciente;
+      gmState.sessions = data.agendamentos || [];
+      gmState.selected = new Set();
+
+      if (gmPatientName) gmPatientName.textContent = gmState.patient?.nome || '—';
+      if (gmPatientMeta) {
+        gmPatientMeta.textContent = gmState.patient?.telefone || '—';
+      }
+      setAvatar(gmPatientAvatarImg, gmPatientAvatarFallback, gmState.patient?.nome || '', gmState.patient?.foto_url || '');
+gmSetStep('patient');
+      gmRenderRecurring();
+      gmRenderSessionsTable();
+      gmRenderSelectedState();
+    }
+
+    async function gmRefreshPatient() {
+      if (!gmState.patient?.id) return;
+      await gmOpenPatient(gmState.patient.id);
+      calendar.refetchEvents();
+    }
+
+    function gmReset() {
+      gmSetStep('patients');
+      if (gmPatientSearch) gmPatientSearch.value = '';
+      gmPatientsList && (gmPatientsList.innerHTML = '');
+      gmLoadPatients('');
+    }
+
+    if (btnGerenciarAgenda && gmModal) {
+      btnGerenciarAgenda.addEventListener('click', () => {
+        gmReset();
+        gmModal.show();
+      });
+    }
+
+    if (gmBack) {
+      gmBack.addEventListener('click', () => gmSetStep('patients'));
+    }
+
+    if (gmPatientSearch) {
+      gmPatientSearch.addEventListener('input', () => {
+        clearTimeout(gmState.searchTimer);
+        gmState.searchTimer = setTimeout(() => {
+          gmLoadPatients(gmPatientSearch.value || '');
+        }, 250);
+      });
+    }
+
+    if (gmSelectAll) {
+      gmSelectAll.addEventListener('click', () => {
+        gmState.selected = new Set((gmState.sessions || []).map(s => s.id));
+        gmRenderSessionsTable();
+      });
+    }
+
+    if (gmClear) {
+      gmClear.addEventListener('click', () => {
+        gmState.selected = new Set();
+        gmRenderSessionsTable();
+      });
+    }
+
+    if (gmCancelSelected) {
+      gmCancelSelected.addEventListener('click', async () => {
+        const ids = Array.from(gmState.selected);
+        if (ids.length === 0) return;
+        if (!confirm(`Cancelar ${ids.length} sessão(ões) selecionada(s)?`)) return;
+
+        try {
+          gmCancelSelected.disabled = true;
+          await gmBulkAction({ action: 'cancel', ids });
+          await gmRefreshPatient();
+        } catch (e) {
+          alert(e.message || 'Erro ao cancelar.');
+        } finally {
+          gmCancelSelected.disabled = false;
+        }
+      });
+    }
+
+    if (gmDeleteSelected) {
+      gmDeleteSelected.addEventListener('click', async () => {
+        const ids = Array.from(gmState.selected);
+        if (ids.length === 0) return;
+        if (!confirm(`Apagar ${ids.length} sessão(ões) selecionada(s)? Isso é irreversível.`)) return;
+
+        try {
+          gmDeleteSelected.disabled = true;
+          await gmBulkAction({ action: 'delete', ids });
+          await gmRefreshPatient();
+        } catch (e) {
+          alert(e.message || 'Erro ao apagar.');
+        } finally {
+          gmDeleteSelected.disabled = false;
+        }
+      });
+    }
+
+    if (gmEl) {
+      gmEl.addEventListener('hidden.bs.modal', () => {
+        // limpa estado para próxima abertura
+        gmState.patient = null;
+        gmState.sessions = [];
+        gmState.selected = new Set();
+        gmSetStep('patients');
+      });
+    }
+
+
+    if (!calendarEl || !modalAgendarEl) {
+      throw new Error('Elementos essenciais não encontrados (calendar/modalAgendar).');
+    }
+
+    // Nota: O nome mudou para 'data_hora_unica' na nova versão do modal
+    const inputData = modalAgendarEl.querySelector('input[name="data_hora_unica"]');
+    const inputDuracaoHidden = modalAgendarEl.querySelector('#amDuracaoHidden');
+const inputDuracaoUnico  = modalAgendarEl.querySelector('#amDuracaoUnico');
+const inputDuracaoGrade  = modalAgendarEl.querySelector('#amDuracaoGrade');
+// compat: algumas rotinas antigas ainda referenciam inputDuracao
+const inputDuracao = inputDuracaoHidden;
+
+    // Debug de segurança (para você ver no Console se falhar de novo)
+    if (!inputData) console.error("ERRO CRÍTICO: Campo data_hora_unica não encontrado no DOM.");
+    const modalAgendar = new bootstrap.Modal(modalAgendarEl);
+
+    // ---------- Modal Agendar: fluxo em 2 passos (Paciente -> Tipo/Detalhes) ----------
+    const amStepPatients = document.getElementById('amStepPatients');
+    const amStepSchedule = document.getElementById('amStepSchedule');
+    const amPatientSearch = document.getElementById('amPatientSearch');
+    const amPatientsList = document.getElementById('amPatientsList');
+    const amBack = document.getElementById('amBack');
+    const amPacienteId = document.getElementById('amPacienteId');
+    const btnConfirmAgendar = document.getElementById('btnConfirmAgendar');
+
+    const amPatientName = document.getElementById('amPatientName');
+    const amPatientPhone = document.getElementById('amPatientPhone');
+    const amPatientAvatarImg = document.getElementById('amPatientAvatarImg');
+    const amPatientAvatarFallback = document.getElementById('amPatientAvatarFallback');
+    const amFooter = document.getElementById('amFooter');
+
+    function amInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      const a = (parts[0] || '').charAt(0);
+      const b = (parts.length > 1 ? parts[parts.length - 1].charAt(0) : '').trim();
+      return (a + b).toUpperCase() || '👤';
+    }
+
+    function amSetAvatar(url, name) {
+      if (!amPatientAvatarImg || !amPatientAvatarFallback) return;
+
+      const safeName = String(name || '').trim();
+      amPatientAvatarFallback.textContent = amInitials(safeName);
+
+      const clean = (url || '').trim();
+      if (!clean) {
+        amPatientAvatarImg.classList.add('d-none');
+        amPatientAvatarImg.removeAttribute('src');
+        amPatientAvatarFallback.classList.remove('d-none');
+        return;
+      }
+
+      amPatientAvatarImg.src = clean;
+      amPatientAvatarImg.classList.remove('d-none');
+      amPatientAvatarFallback.classList.add('d-none');
+
+      amPatientAvatarImg.onerror = () => {
+        amPatientAvatarImg.classList.add('d-none');
+        amPatientAvatarImg.removeAttribute('src');
+        amPatientAvatarFallback.classList.remove('d-none');
+      };
+    }
+
+    
+function amIsFormValid() {
+  // paciente obrigatório
+  if (!amPacienteId || !amPacienteId.value) return false;
+
+  const tipo = (document.getElementById('inputTipoAgendamento')?.value || 'unico');
+
+  if (tipo === 'unico') {
+    const dt = document.getElementById('data_hora_unica');
+    return !!(dt && dt.value);
+  }
+
+  // grade / recorrência
+  const start = document.getElementById('data_inicio_ciclo');
+  if (!start || !start.value) return false;
+
+  const chks = Array.from(document.querySelectorAll('input[type="checkbox"][id^="chk_"]'));
+  const selected = chks.filter(c => c.checked);
+  if (selected.length === 0) return false;
+
+  for (const chk of selected) {
+    const idx = (chk.id || '').split('_')[1];
+    const time = document.getElementById('time_' + idx);
+    if (!time || !time.value) return false;
+  }
+
+  return true;
+}
+
+function amSyncDuracaoFromUI() {
+  // BUGFIX: não pode chamar a si mesma (isso travava o modal todo)
+  const tipo = inputTipoAgendamento?.value || 'unico';
+
+  let v = 50;
+  if (tipo === 'unico') v = Number(inputDuracaoUnico?.value || 50);
+  else v = Number(inputDuracaoGrade?.value || 50);
+
+  if (!Number.isFinite(v) || v < 5) v = 50;
+  v = Math.round(v);
+
+  if (inputDuracaoHidden) inputDuracaoHidden.value = String(v);
+}
+
+
+function amUpdateConfirmState() {
+  amSyncDuracaoFromUI();
+  if (!btnConfirmAgendar) return;
+
+  // só valida se estiver no step de agenda
+  const inSchedule = amStepSchedule && !amStepSchedule.classList.contains('d-none');
+  if (!inSchedule) {
+    btnConfirmAgendar.disabled = true;
+    return;
+  }
+
+  btnConfirmAgendar.disabled = !amIsFormValid();
+}
+
+// expõe pra funções globais (setTipo/toggleHora)
+window.amUpdateConfirmState = amUpdateConfirmState;
+
+function amBindValidation() {
+  const dtUnica = document.getElementById('data_hora_unica');
+  const dtStart = document.getElementById('data_inicio_ciclo');
+
+  dtUnica && dtUnica.addEventListener('input', amUpdateConfirmState);
+  dtUnica && dtUnica.addEventListener('change', amUpdateConfirmState);
+  inputDuracaoUnico && inputDuracaoUnico.addEventListener('input', amUpdateConfirmState);
+
+  dtStart && dtStart.addEventListener('input', amUpdateConfirmState);
+  dtStart && dtStart.addEventListener('change', amUpdateConfirmState);
+  inputDuracaoGrade && inputDuracaoGrade.addEventListener('input', amUpdateConfirmState);
+
+  // dias/horários (ids são gerados pelo template: chk_X / time_X)
+  document.querySelectorAll('input[id^="chk_"]').forEach(el => {
+    el.addEventListener('change', amUpdateConfirmState);
+  });
+  document.querySelectorAll('input[id^="time_"]').forEach(el => {
+    el.addEventListener('input', amUpdateConfirmState);
+    el.addEventListener('change', amUpdateConfirmState);
+  });
+}
+
+function amGo(step) {
+  if (!amStepPatients || !amStepSchedule) return;
+
+  if (step === 'schedule') {
+    amStepPatients.classList.add('d-none');
+    amStepSchedule.classList.remove('d-none');
+    amFooter && amFooter.classList.remove('d-none');
+    amUpdateConfirmState();
+  } else {
+    amStepSchedule.classList.add('d-none');
+    amStepPatients.classList.remove('d-none');
+    btnConfirmAgendar && (btnConfirmAgendar.disabled = true);
+    amFooter && amFooter.classList.add('d-none');
+  }
+}
+
+    function amReset() {
+      if (amPacienteId) amPacienteId.value = '';
+      if (amPatientName) amPatientName.textContent = '—';
+      if (amPatientPhone) amPatientPhone.textContent = '—';
+      amSetAvatar('', '');
+      if (amPatientSearch) amPatientSearch.value = '';
+      if (amPatientsList) amPatientsList.innerHTML = '';
+      amGo('patients');
+      // volta sempre pro modo "Sessão Única"
+      try { setTipo('unico'); } catch (_) {}
+    }
+
+    
+function amSelectPatient(id, nome, tel, foto) {
+  if (amPacienteId) amPacienteId.value = id || '';
+  if (amPatientName) amPatientName.textContent = (nome && nome.trim()) ? nome.trim() : 'Sem nome';
+  if (amPatientPhone) amPatientPhone.textContent = (tel && tel.trim()) ? tel.trim() : '-';
+  amSetAvatar(foto || '', nome || '');
+  amGo('schedule');
+  amUpdateConfirmState();
+}
+
+function amRenderPatients(pacientes) {
+  if (!amPatientsList) return;
+
+  if (!pacientes || pacientes.length === 0) {
+    amPatientsList.innerHTML = `
+      <div class="text-muted small p-3">
+        <i class="fas fa-search me-1"></i>Nenhum paciente encontrado.
+      </div>`;
+    return;
+  }
+
+  amPatientsList.innerHTML = pacientes.map(p => {
+    const nome = (p.nome || '').trim();
+    const tel  = (p.telefone || '').trim();
+    const foto = (p.foto_url || '').trim();
+    const initials = amInitials(nome);
+
+    return `
+      <div class="gm-patient-item d-flex align-items-center justify-content-between gap-3 mb-2">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+          ${foto 
+            ? `<img class="avatar-img" src="${foto}" alt="">`
+            : `<div class="gm-avatar" aria-hidden="true">${initials}</div>`
+          }
+          <div class="min-w-0">
+            <div class="fw-bold text-truncate">${nome || 'Sem nome'}</div>
+            <div class="text-muted small text-truncate"><i class="fab fa-whatsapp me-1"></i>${tel || '-'}</div>
+          </div>
+        </div>
+
+        <button type="button"
+                class="btn btn-primary btn-sm rounded-pill px-3 am-open-patient"
+                data-id="${p.id}"
+                data-nome="${encodeURIComponent(nome)}"
+                data-tel="${encodeURIComponent(tel)}"
+                data-foto="${encodeURIComponent(foto)}">
+          Abrir
+        </button>
+      </div>`;
+  }).join('');
+
+  amPatientsList.querySelectorAll('.am-open-patient').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id') || '';
+      const nome = decodeURIComponent(btn.getAttribute('data-nome') || '');
+      const tel = decodeURIComponent(btn.getAttribute('data-tel') || '');
+      const foto = decodeURIComponent(btn.getAttribute('data-foto') || '');
+      amSelectPatient(id, nome, tel, foto);
+    });
+  });
+}
+
+async function amLoadPatients(q) {
+  try {
+    const list = await primePatients(false);
+    amRenderPatients(filterPatientsLocal(list, q));
+  } catch (_) {
+    if (!PATIENTS_CACHE) amRenderPatients([]);
+    else amRenderPatients(filterPatientsLocal(PATIENTS_CACHE, q));
+  }
+}
+
+function debounce(fn, ms) {
+      let t = null;
+      return (...args) => {
+        if (t) clearTimeout(t);
+        t = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    if (amPatientSearch) {
+      amPatientSearch.addEventListener('input', debounce(() => {
+        amLoadPatients(amPatientSearch.value || '');
+      }, 250));
+    }
+
+    if (amBack) {
+      amBack.addEventListener('click', () => {
+        // volta pro step 1 (mantém campos já preenchidos, caso você queira voltar e trocar paciente)
+        if (amPacienteId) amPacienteId.value = '';
+        btnConfirmAgendar && (btnConfirmAgendar.disabled = true);
+        amGo('patients');
+        amLoadPatients(amPatientSearch ? amPatientSearch.value : '');
+        amPatientSearch && amPatientSearch.focus();
+      });
+    }
+
+if (modalAgendarEl) {
+      // 1. Carrega os dados IMEDIATAMENTE ao clicar (sem esperar animação)
+      modalAgendarEl.addEventListener('show.bs.modal', () => {
+        amReset();
+        amLoadPatients('');
+      });
+
+      // 2. Coloca o foco no input só depois que a animação termina (senão o navegador ignora)
+      modalAgendarEl.addEventListener('shown.bs.modal', () => {
+      });
+
+      modalAgendarEl.addEventListener('hidden.bs.modal', () => {
+        amReset();
+      });
+    }
+
+        // validação do formulário (evita erros do backend quando campos estão vazios)
+    amBindValidation();
+
+const formAgendar = document.getElementById('formAgendar');
+    if (formAgendar) {
+      formAgendar.addEventListener('submit', (ev) => {
+        // evita submeter com campos vazios (sem alerts/flash chato)
+        if (!amIsFormValid()) {
+          ev.preventDefault();
+          amUpdateConfirmState();
+          if (!amPacienteId || !amPacienteId.value) {
+            amGo('patients');
+            amPatientSearch && amPatientSearch.focus();
+          }
+        }
+      });
+    }
+
+    // ---------- Modal Evento (ações do agendamento) ----------
+    const modalEventoEl = document.getElementById('modalEvento');
+    const modalEvento = modalEventoEl ? new bootstrap.Modal(modalEventoEl) : null;
+
+    const evtTitle = document.getElementById('evtTitle');
+    const evtMeta = document.getElementById('evtMeta');
+    const evtAvatarImg = document.getElementById('evtAvatarImg');
+    const evtAvatarFallback = document.getElementById('evtAvatarFallback');
+    const evtStatusBadge = document.getElementById('evtStatusBadge');
+    const evtDuracao = document.getElementById('evtDuracao');
+
+    const btnRemarcar = document.getElementById('btnRemarcar');
+    const btnCancelar = document.getElementById('btnCancelar');
+    const btnApagar = document.getElementById('btnApagar');
+    const btnFinalizar = document.getElementById('btnFinalizar');
+
+    const evtNovaData = document.getElementById('evtNovaData');
+    const evtNovaDuracao = document.getElementById('evtNovaDuracao');
+    const btnSalvarRemarcar = document.getElementById('btnSalvarRemarcar');
+
+    const collapseRemarcarEl = document.getElementById('collapseRemarcar');
+    const collapseRemarcar = collapseRemarcarEl ? new bootstrap.Collapse(collapseRemarcarEl, { toggle: false }) : null;
+
+    let currentAgendamentoId = null;
+
+    function statusToBadgeClass(statusDisplay) {
+      switch (statusDisplay) {
+        case 'Agendado': return 'bg-primary';
+        case 'Em andamento': return 'bg-warning text-dark';
+        case 'Encerrado': return 'bg-secondary';
+        case 'Finalizado': return 'bg-success';
+        case 'Cancelado': return 'bg-danger';
+        default: return 'bg-secondary';
+      }
+    }
+
+    function formatDateTimeBR(dateObj) {
+      try {
+        return dateObj.toLocaleString('pt-BR', {
+          weekday: 'short',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return String(dateObj);
+      }
+    }
+
+    function nameInitials(name) {
+      try {
+        const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+        if (parts.length === 0) return '👤';
+        if (parts.length === 1) return parts[0].slice(0,1).toUpperCase();
+        return (parts[0].slice(0,1) + parts[parts.length-1].slice(0,1)).toUpperCase();
+      } catch {
+        return '👤';
+      }
+    }
+
+    function setAvatar(imgEl, fallbackEl, name, fotoUrl) {
+      if (!imgEl || !fallbackEl) return;
+
+      // sempre atualiza fallback
+      fallbackEl.textContent = nameInitials(name);
+
+      const url = (fotoUrl || '').trim();
+      if (!url) {
+        imgEl.classList.add('d-none');
+        fallbackEl.classList.remove('d-none');
+        imgEl.removeAttribute('src');
+        return;
+      }
+
+      imgEl.src = url;
+      imgEl.classList.remove('d-none');
+      fallbackEl.classList.add('d-none');
+
+      imgEl.onerror = () => {
+        imgEl.classList.add('d-none');
+        fallbackEl.classList.remove('d-none');
+        imgEl.removeAttribute('src');
+      };
+    }
+
+
+
+    function toDatetimeLocalValue(dateObj) {
+      const pad = (n) => String(n).padStart(2, '0');
+      const y = dateObj.getFullYear();
+      const m = pad(dateObj.getMonth() + 1);
+      const d = pad(dateObj.getDate());
+      const hh = pad(dateObj.getHours());
+      const mm = pad(dateObj.getMinutes());
+      return `${y}-${m}-${d}T${hh}:${mm}`;
+    }
+
+    function makeLocalDateFromYmd(ymd, hour = 9, minute = 0) {
+      const [y, m, d] = (ymd || '').split('-').map((x) => parseInt(x, 10));
+      if (!y || !m || !d) return new Date();
+      return new Date(y, m - 1, d, hour, minute, 0, 0);
+    }
+
+    function openModalAt(startDate, minutes) {
+      if (!inputData || !inputDuracaoHidden) return;
+      inputData.value = toDatetimeLocalValue(startDate);
+      const v = String(Math.max(5, Number(minutes || 50)));
+      if (inputDuracaoUnico) inputDuracaoUnico.value = v;
+      if (inputDuracaoGrade) inputDuracaoGrade.value = v;
+      inputDuracaoHidden.value = v;
+      modalAgendar.show();
+      amUpdateConfirmState();
+    }
+
+    if (btnAbrir) {
+      btnAbrir.addEventListener('click', function() {
+        openModalAt(new Date(), 50);
+      });
+    }
+
+    async function postJson(url, payload) {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload || {})
+      });
+
+      let data = {};
+      try { data = await resp.json(); } catch (e) {}
+
+      if (!resp.ok || data.ok === false) {
+        const msg = (data && data.error) ? data.error : (resp.statusText || 'Falha na requisição.');
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    async function setStatusAgendamento(status) {
+      if (!currentAgendamentoId) return;
+      await postJson(`/api/agendamentos/${currentAgendamentoId}/status`, { status });
+    }
+
+    async function remarcarAgendamento() {
+      if (!currentAgendamentoId) return;
+
+      const data_hora = (evtNovaData && evtNovaData.value) ? evtNovaData.value : '';
+      const duracao_min = (evtNovaDuracao && evtNovaDuracao.value) ? Number(evtNovaDuracao.value) : 50;
+
+      if (!data_hora) throw new Error('Informe a nova data/hora.');
+
+      await postJson(`/api/agendamentos/${currentAgendamentoId}/remarcar`, { data_hora, duracao_min });
+    }
+
+    async function apagarAgendamento() {
+      if (!currentAgendamentoId) return;
+      await postJson(`/api/agendamentos/${currentAgendamentoId}/apagar`, {});
+    }
+
+    function openEventModal(event) {
+      if (!modalEvento) return;
+
+      currentAgendamentoId = event.id || (event.extendedProps && event.extendedProps.agendamento_id) || null;
+
+      const statusDb = (event.extendedProps && (event.extendedProps.status_db || event.extendedProps.status))
+        ? (event.extendedProps.status_db || event.extendedProps.status)
+        : 'Agendado';
+
+      const statusDisplay = (event.extendedProps && event.extendedProps.status_display)
+        ? event.extendedProps.status_display
+        : statusDb;
+
+      const dur = (event.extendedProps && (event.extendedProps.duracao || event.extendedProps.duracao_min))
+        ? Number(event.extendedProps.duracao || event.extendedProps.duracao_min)
+        : null;
+
+      if (evtTitle) evtTitle.textContent = event.title || 'Agendamento';
+      if (evtMeta) evtMeta.textContent = `${formatDateTimeBR(event.start)} • até ${formatDateTimeBR(event.end)}`;
+
+      setAvatar(evtAvatarImg, evtAvatarFallback, event.title || '', (event.extendedProps && event.extendedProps.paciente_foto_url) ? event.extendedProps.paciente_foto_url : '');
+
+      if (evtDuracao) evtDuracao.textContent = dur ? `${dur} min` : '—';
+
+      if (evtStatusBadge) {
+        evtStatusBadge.className = `badge rounded-pill ${statusToBadgeClass(statusDisplay)}`;
+        evtStatusBadge.textContent = statusDisplay;
+      }
+
+      // Remarcação: preenche com o valor atual
+      if (evtNovaData) evtNovaData.value = toDatetimeLocalValue(event.start);
+      if (evtNovaDuracao && dur) evtNovaDuracao.value = String(dur);
+
+      if (collapseRemarcar) collapseRemarcar.hide();
+
+      // trava ações quando não faz sentido
+      const normalized = (statusDb === 'Realizado') ? 'Finalizado' : statusDb;
+      const isLocked = (normalized === 'Cancelado' || normalized === 'Finalizado');
+
+      if (btnCancelar) btnCancelar.disabled = isLocked;
+      if (btnFinalizar) btnFinalizar.disabled = isLocked;
+      if (btnRemarcar) btnRemarcar.disabled = isLocked;
+
+      modalEvento.show();
+    }
+
+    var agora = new Date();
+    var scrollTimeCalculado;
+
+    if (agora.getHours() === 0 && agora.getMinutes() < 60) {
+        scrollTimeCalculado = '00:00:00';
+    } else {
+        // Senão, recua 60 minutos normalmente
+        scrollTimeCalculado = new Date(agora.getTime() - 60 * 60000).toTimeString().split(' ')[0];
+    }
+
+    // ---------------- Calendar ----------------
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'dayGridMonth',
+      locale: 'pt-br',
+      themeSystem: 'standard',
+
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay'
+      },
+
+      buttonText: {
+        today: 'Hoje',
+        month: 'Mês',
+        week: 'Semana',
+        day: 'Dia'
+      },
+
+      nowIndicator: true,
+      height: 550,
+      expandRows: true,
+
+      showNonCurrentDates: false,
+      fixedWeekCount: false,
+      dayMaxEvents: true,
+
+      allDaySlot: false,
+      slotMinTime: '00:00:00',
+      slotMaxTime: '24:00:00',
+      
+      // AQUI: Usamos a variável que calculamos ali em cima
+      scrollTime: scrollTimeCalculado,
+      
+      slotDuration: '00:30:00',
+      slotLabelInterval: '01:00',
+      slotLabelFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+
+      navLinks: true,
+      selectable: true,
+      selectMirror: true,
+      editable: false,
+
+      eventDisplay: 'block',
+      eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+
+      views: {
+        dayGridMonth: {
+          titleFormat: { year: 'numeric', month: 'long' },
+          selectable: false
+        },
+        timeGridWeek: {
+          dayHeaderFormat: { weekday: 'short', day: '2-digit', month: '2-digit' }
+        },
+        timeGridDay: {
+          dayHeaderFormat: { weekday: 'short', day: '2-digit', month: '2-digit' }
+        }
+      },
+
+      dayHeaderContent: function(arg) {
+        const cleaned = String(arg.text || '')
+          .replace(/\./g, '')
+          .replace(/,/g, '')
+          .toUpperCase();
+        return { html: cleaned };
+      },
+
+      events: async function(fetchInfo, successCallback, failureCallback) {
+        try {
+          const resp = await fetch('/api/agendamentos', { headers: { 'Accept': 'application/json' } });
+          const data = await resp.json();
+          const eventos = Array.isArray(data) ? data : ((data && Array.isArray(data.events)) ? data.events : []);
+          successCallback(eventos);
+        } catch (err) {
+          console.error('Falha ao carregar /api/agendamentos:', err);
+          failureCallback(err);
+        }
+      },
+
+      dateClick: function(info) {
+        if (info.view && info.view.type === 'dayGridMonth') {
+          calendar.changeView('timeGridDay', info.dateStr);
+          return;
+        }
+
+        // Na semana/dia: clique cria um novo agendamento naquele horário
+        let start;
+        if (info.dateStr && info.dateStr.length === 10) {
+          start = makeLocalDateFromYmd(info.dateStr, 9, 0);
+        } else {
+          start = info.date;
+        }
+        openModalAt(start, 50);
+      },
+
+      select: function(selectionInfo) {
+        const start = selectionInfo.start;
+        const end = selectionInfo.end;
+        const minutes = Math.max(5, Math.round((end - start) / 60000));
+        openModalAt(start, minutes);
+        calendar.unselect();
+      },
+
+      eventClick: function(info) {
+        info.jsEvent.preventDefault();
+        openEventModal(info.event);
+      }
+    });
+
+    // --- event modal handlers that need calendar ---
+    if (btnRemarcar && collapseRemarcar) {
+      btnRemarcar.addEventListener('click', function() {
+        collapseRemarcar.toggle();
+      });
+    }
+
+    if (btnSalvarRemarcar) {
+      btnSalvarRemarcar.addEventListener('click', async function() {
+        try {
+          await remarcarAgendamento();
+          modalEvento.hide();
+          calendar.refetchEvents();
+        } catch (err) {
+          alert(err.message || 'Não foi possível remarcar.');
+        }
+      });
+    }
+
+    if (btnCancelar) {
+      btnCancelar.addEventListener('click', async function() {
+        if (!confirm('Cancelar esta sessão?')) return;
+        try {
+          await setStatusAgendamento('Cancelado');
+          modalEvento.hide();
+          calendar.refetchEvents();
+        } catch (err) {
+          alert(err.message || 'Não foi possível cancelar.');
+        }
+      });
+    }
+
+    if (btnFinalizar) {
+      btnFinalizar.addEventListener('click', async function() {
+        if (!confirm('Finalizar esta sessão?')) return;
+        try {
+          await setStatusAgendamento('Finalizado');
+          modalEvento.hide();
+          calendar.refetchEvents();
+        } catch (err) {
+          alert(err.message || 'Não foi possível finalizar.');
+        }
+      });
+    }
+
+    if (btnApagar) {
+      btnApagar.addEventListener('click', async function() {
+        if (!confirm('Apagar esta sessão? Isso remove do sistema e não tem como desfazer.')) return;
+        try {
+          await apagarAgendamento();
+          modalEvento.hide();
+          calendar.refetchEvents();
+        } catch (err) {
+          alert(err.message || 'Não foi possível apagar.');
+        }
+      });
+    }
+
+    calendar.render();
+
+    // CORREÇÃO: Atualiza os eventos a cada 60 segundos para mudar a cor (Agendado -> Em andamento -> Encerrado)
+    setInterval(function() {
+        console.log("Atualizando status dos agendamentos...");
+        calendar.refetchEvents(); 
+    }, 10000); // 10000 ms = 10 segundos
+
+    modalAgendarEl.addEventListener('hidden.bs.modal', function() {
+      calendar.updateSize();
+    });
+
+    window.addEventListener('resize', function() {
+      calendar.updateSize();
+    });
+
+  } catch (e) {
+    console.error('Erro ao iniciar calendário:', e);
+    alert('Erro ao iniciar o calendário. Abra o console (F12) para ver detalhes.');
+  }
+});
+
+// --- FUNÇÕES GLOBAIS (FORA DO DOMContentLoaded) ---
+
+// Atualiza o input hidden com o tipo selecionado
+function setTipo(tipo) {
+    const input = document.getElementById('inputTipoAgendamento');
+    if (input) input.value = tipo;
+
+    // revalida botão do agendamento (se o modal estiver aberto)
+    if (typeof window.amUpdateConfirmState === 'function') {
+        window.amUpdateConfirmState();
+    }
+}
+
+// Habilita/Desabilita o campo de hora baseado no checkbox
+function toggleHora(diaIndex) {
+    const chk = document.getElementById('chk_' + diaIndex);
+    const timeInput = document.getElementById('time_' + diaIndex);
+    
+    // TRAVA DE SEGURANÇA: Só tenta acessar se os elementos existirem
+    if (chk && timeInput) {
+        if (chk.checked) {
+            timeInput.disabled = false;
+            timeInput.required = true; // Obriga a preencher se marcou o dia
+            timeInput.focus();       // Já joga o cursor lá pra facilitar
+        } else {
+            timeInput.disabled = true;
+            timeInput.required = false;
+            timeInput.value = '';    // Limpa o valor se desmarcar
+        }
+    } else {
+        console.warn('Elementos do dia ' + diaIndex + ' não encontrados.');
+    }
+
+    if (typeof window.amUpdateConfirmState === 'function') {
+        window.amUpdateConfirmState();
+    }
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,42 @@
+* Feito: 
+
+ETAPA 1: Cadastro de Pacientes Completo (O "Dados Gerais")
+Objetivo: Sair do básico (só Nome/Tel) para o cadastro da imagem que você mandou.
+O que faremos: Adicionar campos de CPF, Data de Nascimento, Endereço (CEP, Rua, Bairro), Profissão e Responsável. Criar a tela de perfil com a foto e abas laterais.
+
+ETAPA 2: A Agenda Visual (Calendário Colorido)
+Objetivo: Criar a visualização semanal com blocos coloridos por status, igualzinho à imagem.
+O que faremos: Instalar uma biblioteca visual de calendário (FullCalendar) para você ver a semana inteira, clicar no horário vazio e agendar.
+
+ 2.1: No agendar ali por favor, agendar melhor, colocar data de inicio e fim, quantidade de sessoes por semana ou por mes e tals, coisa mais prosisional legal, automatizada
+só mostrar a lsita de pacientes em primeiro momento, nao rpeicsa do escolha um paciente para gerneciar. 
+nao preicsa mostar o id, colcoa apenas o nuemro de telefone mesmo tá bom já. 
+nao precisa disso: Aqui é o jeito rápido: se o paciente tem Segunda 15:00 e Quinta 12:00, você ajusta cada dia separadamente. Você pode mudar só o horário, ou mudar dia da semana + horário (reorganiza essas sessões como 1x por semana)..
+outra coisa, o sleecionar tudo e o limpar tem que fica rlá em baixo junto com sessoes futuras na mesma linha, hoje ele es´ta la em cima, o que quebrar tudo.
+o campo novo hoariro, o botao mudar só horairo (podia ser um nome melhor), e o btoao mudar dia da semana + horario (podia ser um noeme melhro tambem),  nao tá certinho eles estoa tortos entre si, tipo deixa o novo rorio e mudar hroario na mesma linah e embaixo colcoar mudar dia e ohairo ai msotra o campo novo dia e o campo novo hroairo e ai o btoao mudar dia e horairo ne, para ficar melhor.
+nao preicsa disso: Importante: ações em massa afetam apenas as sessões selecionadas.
+Cancelar sleelcioandos e apagar selecionados tá na memsa cor, o apagar é roxo sempre, e cancelar vermelho sempre.
+
+
+nao tá dando para agendar sessao, o botao tá sempre desabilitado, e no recorrecnia grade, nao tem como colcoar o tempo da sessao
+
+* Para Fazer:
+
+Etapa 2.2: colocar ali em pacientes a aba faturanmento tambme, aniversario dos pacientes e lembretes e balanço.
+
+ETAPA 3: Prontuário e Evolução (Sessão)
+Objetivo: A tela de "Prontuários" com histórico cronológico (timeline).
+O que faremos: Criar o campo de texto rico (negrito, itálico) para você descrever a sessão e salvar o histórico para nunca perder o que foi falado nas sessões anteriores.
+
+ETAPA 4: Financeiro e Orçamentos
+Objetivo: Controlar quem pagou e quem deve, baseado na lista de vendas e orçamentos.
+O que faremos: Tabela de lançamentos financeiros vinculados ao paciente (Valor da sessão, Status: Pago/Pendente).
+
+ETAPA 5: Notificações e Automação
+Objetivo: Sua ideia de mandar mensagens (vejo um campo de celular/SMS na imagem).
+O que faremos: Criar botões de "Enviar Lembrete WhatsApp" que já abrem a conversa com o texto pronto ("Olá, lembrete da sua sessão amanhã às 14h").
+
+ETAPA 6: Upload de Arquivos e Imagens
+Objetivo: Guardar documentos ou fotos, como na aba "Imagens/Álbum".
+
+Etapa 7: Arrumar a tela de login

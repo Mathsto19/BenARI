@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if novo %}Novo Paciente{% else %}{{ p.nome }}{% endif %} - PsicoSystem</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { 
+            background-color: #f0f2f5; 
+            font-family: 'Inter', sans-serif; 
+            color: #344767;
+        }
+
+        /* --- Sidebar & Navegação --- */
+        .sidebar-menu .nav-link { 
+            color: #67748e; 
+            font-weight: 500; 
+            padding: 12px 20px; 
+            border-radius: 12px; 
+            margin-bottom: 8px; 
+            transition: all 0.2s ease;
+        }
+        .sidebar-menu .nav-link:hover:not(.active) { 
+            background-color: #fff; 
+            color: #344767; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .sidebar-menu .nav-link.active { 
+            background-color: #0d6efd; 
+            color: white; 
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+        }
+
+        /* --- Foto de Perfil --- */
+        .profile-wrapper { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+        .profile-header-img { 
+            width: 150px; height: 150px; 
+            object-fit: cover; 
+            border-radius: 50%; 
+            border: 5px solid #fff; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+        }
+        .btn-edit-photo { 
+            position: absolute; bottom: 5px; right: 5px; 
+            border-radius: 50%; width: 42px; height: 42px; 
+            padding: 0; display: flex; align-items: center; justify-content: center; 
+            transition: transform 0.2s; border: 3px solid #fff;
+        }
+        .btn-edit-photo:hover { transform: scale(1.1); }
+
+        /* --- Cards e Layout --- */
+        .card-pro {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+            background: #fff;
+            overflow: hidden;
+        }
+        .card-header-pro {
+            background-color: #fff;
+            padding: 25px 30px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        /* --- Inputs e Formulários --- */
+        .form-label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #344767;
+            margin-bottom: 8px;
+            margin-left: 4px;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 12px; 
+            border: 1px solid #e0e6ed;
+            padding: 12px 15px; 
+            font-size: 0.95rem;
+            background-color: #fff;
+            transition: all 0.2s;
+        }
+        /* Readonly mais elegante */
+        .form-control:read-only {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            border-color: #eaecf4;
+        }
+
+        /* Feedback de Erro (Borda Vermelha) */
+        .is-invalid {
+            border-color: #dc3545 !important;
+            background-image: none !important; /* Remove ícone padrão feio */
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.15); 
+            background-color: #fff;
+        }
+
+        /* Input Group (Telefone e CEP) */
+        .input-group .input-group-text, 
+        .input-group .form-control, 
+        .input-group .form-select {
+            border-radius: 12px; 
+        }
+        .input-group > :not(:first-child):not(.dropdown-menu) {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+            margin-left: -1px;
+        }
+        .input-group > :not(:last-child):not(.dropdown-menu) {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        /* Títulos das Seções */
+        .section-title {
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0d6efd;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f2f5;
+        }
+        .section-title i { margin-right: 10px; background: #e9f2ff; padding: 8px; border-radius: 8px; }
+
+        /* --- CORREÇÃO DATA DEFINITIVA (TEXTO VISÍVEL) --- */
+        input[type="date"] {
+            position: relative;
+            color: #344767; /* Garante cor base */
+        }
+
+        /* 1. Mostra o placeholder customizado (dd/mm/aaaa) apenas se vazio */
+        input[type="date"]:invalid::before {
+            content: attr(placeholder);
+            color: #6c757d; /* Cinza placeholder */
+            position: absolute;
+            left: 15px;
+            pointer-events: none; /* Importante: deixa o clique passar para o campo */
+        }
+
+        /* 2. Esconde a máscara padrão do navegador APENAS se não tiver foco */
+        input[type="date"]:invalid:not(:focus)::-webkit-datetime-edit {
+            color: transparent;
+        }
+
+        /* 3. CORREÇÃO: Assim que tocar (focus) ou preencher (valid), mostra o texto real */
+        input[type="date"]:focus::-webkit-datetime-edit,
+        input[type="date"]:valid::-webkit-datetime-edit {
+            color: #344767 !important; /* Cor escura correta */
+            opacity: 1 !important;
+        }
+
+        /* 4. Remove o placeholder customizado ao digitar */
+        input[type="date"]:focus::before,
+        input[type="date"]:valid::before {
+            display: none !important;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container-fluid py-4 px-md-5"> 
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="/" class="text-decoration-none text-secondary fw-bold" style="font-size: 0.9rem;">
+                <i class="fas fa-arrow-left me-2"></i> Voltar para Agenda
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        
+        <div class="col-lg-3">
+            <div class="card-pro text-center p-4 mb-4">
+                <div class="d-flex justify-content-center mb-3 mt-2">
+                    <div class="profile-wrapper">
+                        {% if p.foto_perfil and p.foto_perfil != 'default.jpg' %}
+                            <img id="imgPreview" src="{{ url_for('static', filename='uploads/' + p.foto_perfil) }}?v={{ range(1, 1000) | random }}" class="profile-header-img">
+                        {% else %}
+                            <img id="imgPreview" src="https://ui-avatars.com/api/?name={{ p.nome|replace(' ', '+') }}&background=0d6efd&color=fff&size=256" class="profile-header-img">
+                        {% endif %}
+                        
+                        <label for="inputFoto" class="btn btn-primary btn-edit-photo shadow-sm" style="cursor: pointer;" title="Alterar Foto">
+                            <i class="fas fa-camera fa-sm"></i>
+                        </label>
+                    </div>
+                </div>
+                
+                {% if novo %}
+                    <h5 class="fw-bold text-dark mb-1">Novo Paciente</h5>
+                    <small class="text-muted">Cadastro Inicial</small>
+                {% else %}
+                    <h5 class="fw-bold text-dark mb-1">{{ p.nome }}</h5>
+                    <small class="text-muted">Prontuário #{{ p.id }}</small>
+                    <div class="mt-3"><span class="badge bg-success bg-gradient px-3 py-2 rounded-pill">{{ p.status }}</span></div>
+                {% endif %}
+            </div>
+
+            <div class="d-none d-lg-block">
+                <div class="nav flex-column nav-pills sidebar-menu" id="v-pills-tab" role="tablist">
+                    <button class="nav-link active text-start" data-bs-toggle="pill" data-bs-target="#tab-dados">
+                        <i class="fas fa-user-circle me-2"></i> Dados Gerais
+                    </button>
+                    {% if not novo %}
+                    <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tab-evolucao">
+                        <i class="fas fa-file-medical me-2"></i> Prontuário
+                    </button>
+                    <button class="nav-link text-start" data-bs-toggle="pill" data-bs-target="#tab-financeiro">
+                        <i class="fas fa-wallet me-2"></i> Financeiro
+                    </button>
+                    {% else %}
+                    <button class="nav-link text-start text-muted opacity-50" disabled><i class="fas fa-lock me-2"></i> Prontuário</button>
+                    <button class="nav-link text-start text-muted opacity-50" disabled><i class="fas fa-lock me-2"></i> Financeiro</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="tab-content">
+                
+                <div class="tab-pane fade show active" id="tab-dados">
+                    <form method="POST" enctype="multipart/form-data" id="formDados" 
+                          action="{% if novo %}/criar_paciente{% else %}/paciente/{{ p.id }}{% endif %}">
+                        
+                        <input type="file" name="foto" id="inputFoto" class="d-none" accept="image/*" onchange="previewImage(event)">
+
+                        <div class="card-pro mb-4">
+                            <div class="card-header-pro d-flex justify-content-between align-items-center">
+                                <h5 class="m-0 fw-bold text-dark">Dados Pessoais</h5>
+                                <button type="submit" class="btn btn-primary fw-bold px-4 py-2 rounded-pill shadow-sm">
+                                    <i class="fas fa-check me-2"></i> Salvar
+                                </button>
+                            </div>
+                            
+                            <div class="card-body p-4 p-md-4">
+                                
+                                <div class="section-title">
+                                    <i class="fas fa-id-card"></i> Identificação
+                                </div>
+
+                                <div class="row g-4 mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Nome Completo</label>
+                                        <input type="text" name="nome" class="form-control" value="{{ p.nome or '' }}" required placeholder="Digite o nome completo">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Nascimento</label>
+                                        <input type="date" name="data_nascimento" class="form-control" 
+                                            value="{{ p.data_nascimento or '' }}" 
+                                            required 
+                                            placeholder="dd/mm/aaaa">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Sexo</label>
+                                        <select name="sexo" class="form-select">
+                                            <option value="" selected disabled>Selecione</option>
+                                            <option value="Feminino" {% if p.sexo == 'Feminino' %}selected{% endif %}>Feminino</option>
+                                            <option value="Masculino" {% if p.sexo == 'Masculino' %}selected{% endif %}>Masculino</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-4 mb-4">
+                                    <div class="col-12 col-md-6 col-lg-3">
+                                        <label class="form-label">CPF</label>
+                                        <input type="text" name="cpf" id="cpf" class="form-control" value="{{ p.cpf or '' }}" placeholder="000.000.000-00" maxlength="14" minlength="14">
+                                        <div class="invalid-feedback">CPF inválido.</div>
+                                    </div>
+                                    
+                                    <div class="col-12 col-md-6 col-lg-3">
+                                        <label class="form-label">RG</label>
+                                        <input type="text" name="rg" id="rg" class="form-control" value="{{ p.rg or '' }}" placeholder="00.000.000-0" maxlength="13">
+                                    </div>
+                                    
+                                    <div class="col-12 col-md-12 col-lg-6">
+                                        <label class="form-label">Telefone</label>
+                                        <div class="input-group">
+                                            <input type="hidden" name="ddi" id="inputDDI" value="{{ p.ddi if p.ddi else '+55' }}">
+                                            
+                                            <button class="btn btn-light border dropdown-toggle fw-bold text-primary" 
+                                                    type="button" id="btnDDI" data-bs-toggle="dropdown" aria-expanded="false" 
+                                                    style="min-width: 100px; border-radius: 12px 0 0 12px; border-color: #e0e6ed;">
+                                                🇧🇷 +55
+                                            </button>
+                                            
+                                            <ul class="dropdown-menu shadow" id="listaPaises" style="max-height: 250px; overflow-y: auto; overflow-x: hidden; width: 350px;">
+                                                <li><a class="dropdown-item" href="#" onclick="selecionarDDI('+55', '🇧🇷')">🇧🇷 +55 (Brazil)</a></li>
+                                            </ul>
+
+                                            <input type="text" name="telefone" id="telefone" class="form-control" 
+                                                   value="{{ p.telefone or '' }}" placeholder="(00) 00000-0000" maxlength="20" required>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-5">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Nome da Mãe</label>
+                                        <input type="text" name="nome_mae" class="form-control" value="{{ p.nome_mae or '' }}" placeholder="Nome completo da mãe">
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">E-mail</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light text-muted"><i class="far fa-envelope"></i></span>
+                                            <input type="email" name="email" class="form-control" value="{{ p.email or '' }}" placeholder="paciente@email.com">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="section-title mt-2">
+                                    <i class="fas fa-map-marker-alt"></i> Endereço e Localização
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-12 col-md-4 col-lg-3"> 
+                                        <label class="form-label">CEP</label>
+                                        <div class="input-group">
+                                            <input type="text" name="cep" id="cep" class="form-control" value="{{ p.cep or '' }}" placeholder="00000-000" maxlength="9" minlength="9" required>
+                                            <button type="button" class="btn btn-light border" onclick="buscarCep()">
+                                                <i class="fas fa-search text-primary"></i>
+                                            </button>
+                                            <div class="invalid-feedback">CEP não encontrado.</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-9 col-md-6 col-lg-7"> 
+                                        <label class="form-label">Cidade</label>
+                                        <input type="text" name="cidade" id="cidade" class="form-control bg-light" value="{{ p.cidade or '' }}" readonly>
+                                    </div>
+                                    
+                                    <div class="col-3 col-md-2 col-lg-2"> 
+                                        <label class="form-label">UF</label>
+                                        <input type="text" name="uf" id="uf" class="form-control bg-light text-center" value="{{ p.uf or '' }}" readonly>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Logradouro (Rua)</label>
+                                        <input type="text" name="endereco" id="rua" class="form-control bg-light" value="{{ p.endereco or '' }}" readonly>
+                                    </div>
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-label">Bairro</label>
+                                        <input type="text" name="bairro" id="bairro" class="form-control bg-light" value="{{ p.bairro or '' }}" readonly>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-5">
+                                    <div class="col-4 col-md-2">
+                                        <label class="form-label">Número</label>
+                                        <input type="text" name="numero" id="numero" class="form-control" value="{{ p.numero or '' }}" placeholder="123" required>
+                                    </div>
+                                    <div class="col-8 col-md-10">
+                                        <label class="form-label">Complemento</label>
+                                        <input type="text" name="complemento" id="complemento" class="form-control" value="{{ p.complemento or '' }}" placeholder="Apto 101, Bloco C">
+                                    </div>
+                                </div>
+
+                                <div class="section-title mt-2">
+                                    <i class="fas fa-clipboard-list"></i> Anotações Gerais
+                                </div>
+                                <div class="row">
+                                    <div class="col-12">
+                                        <textarea name="observacoes" class="form-control" rows="4" placeholder="Observações iniciais sobre o paciente, histórico breve ou encaminhamentos...">{{ p.observacoes or '' }}</textarea>
+                                    </div>
+                                </div>
+
+                            </div> 
+                        </div> 
+                    </form>
+                </div>
+                
+                {% if not novo %}
+                <div class="tab-pane fade" id="tab-evolucao">
+                    <div class="card-pro p-5 text-center">
+                        <div class="py-5">
+                            <i class="fas fa-file-medical fa-3x text-muted mb-3"></i>
+                            <h4 class="text-dark fw-bold">Prontuário Eletrônico</h4>
+                            <p class="text-muted">A interface de evolução será implementada na próxima etapa.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="tab-financeiro">
+                    <div class="card-pro p-5 text-center">
+                         <div class="py-5">
+                            <i class="fas fa-coins fa-3x text-muted mb-3"></i>
+                            <h4 class="text-dark fw-bold">Controle Financeiro</h4>
+                            <p class="text-muted">O histórico de pagamentos será implementado na próxima etapa.</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- 1. CARREGAR PAÍSES ---
+        const listaPaises = document.getElementById('listaPaises');
+        const btnDDI = document.getElementById('btnDDI');
+        const inputDDI = document.getElementById('inputDDI');
+
+        fetch('https://restcountries.com/v3.1/all?fields=cca2,idd,name,flag')
+            .then(response => response.json())
+            .then(data => {
+                listaPaises.innerHTML = ''; 
+                let paisesOrdenados = data
+                    .filter(pais => pais.idd.root)
+                    .map(pais => {
+                        let code = pais.idd.root + (pais.idd.suffixes ? pais.idd.suffixes[0] : '');
+                        return { nome: pais.name.common, ddi: code, flag: pais.flag };
+                    })
+                    .sort((a, b) => a.nome.localeCompare(b.nome));
+
+                paisesOrdenados.forEach(p => {
+                    let li = document.createElement('li');
+                    let a = document.createElement('a');
+                    a.className = 'dropdown-item';
+                    a.href = '#';
+                    a.innerText = `${p.flag} ${p.ddi} (${p.nome})`;
+                    a.onclick = function(e) {
+                        e.preventDefault(); 
+                        selecionarDDI(p.ddi, p.flag);
+                    };
+                    li.appendChild(a);
+                    listaPaises.appendChild(li);
+                    if (inputDDI.value === p.ddi) btnDDI.innerText = `${p.flag} ${p.ddi}`;
+                });
+            })
+            .catch(err => console.error("Erro API Países:", err));
+            
+        // --- 2. FORÇAR FORMATAÇÃO DOS DADOS EXISTENTES (O Pulo do Gato) ---
+        // Simula digitação nos campos para que as máscaras se apliquem aos dados que vieram do banco
+        const cpf = document.getElementById('cpf');
+        if(cpf.value) aplicarMascaraCPF({target: cpf});
+        
+        const rg = document.getElementById('rg');
+        if(rg.value) aplicarMascaraRG({target: rg});
+        
+        const tel = document.getElementById('telefone');
+        if(tel.value) aplicarMascaraTelefone({target: tel});
+        
+        const cep = document.getElementById('cep');
+        if(cep.value) {
+            // Apenas aplica a máscara visual (XXXXX-XXX) sem gatilhar a API buscarCep()
+            let v = cep.value.replace(/\D/g, '').slice(0, 8);
+            cep.value = v.replace(/(\d{5})(\d)/, '$1-$2');
+}
+    });
+
+    // --- FUNÇÕES DE SELEÇÃO E MÁSCARAS ---
+
+    function selecionarDDI(codigo, bandeira) {
+        document.getElementById('inputDDI').value = codigo;
+        document.getElementById('btnDDI').innerText = `${bandeira} ${codigo}`;
+        const phoneInput = document.getElementById('telefone');
+        if (codigo !== '+55') phoneInput.value = phoneInput.value.replace(/\D/g, ''); 
+        aplicarMascaraTelefone({target: phoneInput}); 
+    }
+
+    // Máscara de Telefone
+    function aplicarMascaraTelefone(e) {
+        const ddi = document.getElementById('inputDDI').value;
+        if (ddi !== '+55') return;
+        let x = e.target.value.replace(/\D/g, '').match(/(\d{0,2})(\d{0,5})(\d{0,4})/);
+        e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+    }
+    document.getElementById('telefone').addEventListener('input', aplicarMascaraTelefone);
+
+    // Máscara e Validação de CPF
+    function aplicarMascaraCPF(e) {
+        let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+        v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        e.target.value = v;
+        
+        // Validação Matemática (Borda vermelha se inválido)
+        if (v.length === 14) {
+            if (!validarCPFReal(v)) e.target.classList.add('is-invalid');
+            else e.target.classList.remove('is-invalid');
+        } else {
+            e.target.classList.remove('is-invalid');
+        }
+    }
+    document.getElementById('cpf').addEventListener('input', aplicarMascaraCPF);
+
+    // Máscara RG
+    function aplicarMascaraRG(e) {
+        let v = e.target.value.toUpperCase().replace(/[^0-9X]/g, '').slice(0, 9);
+        v = v.replace(/(\d{2})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})([0-9X]{1})$/, '$1-$2');
+        e.target.value = v;
+    }
+    document.getElementById('rg').addEventListener('input', aplicarMascaraRG);
+
+    // Máscara CEP
+    function aplicarMascaraCEP(e) {
+        let v = e.target.value.replace(/\D/g, '').slice(0, 8);
+        v = v.replace(/(\d{5})(\d)/, '$1-$2');
+        e.target.value = v;
+        if (v.replace(/\D/g, '').length === 8) buscarCep();
+    }
+    const cepInput = document.getElementById('cep');
+    cepInput.addEventListener('input', aplicarMascaraCEP);
+
+    // Preview Foto
+    function previewImage(event) {
+        var reader = new FileReader();
+        reader.onload = function(){ document.getElementById('imgPreview').src = reader.result; }
+        if (event.target.files[0]) reader.readAsDataURL(event.target.files[0]);
+    }
+
+    // Função auxiliar para limpar campos
+    function limparFormularioCep() {
+        document.getElementById('rua').value = "";
+        document.getElementById('bairro').value = "";
+        document.getElementById('cidade').value = "";
+        document.getElementById('uf').value = "";
+    }
+
+    // Busca ViaCEP
+    function buscarCep() {
+        var cepField = document.getElementById('cep');
+        var cep = cepField.value.replace(/\D/g, '');
+
+        // 1. Limpa erro anterior ao começar
+        cepField.classList.remove('is-invalid');
+        cepField.classList.remove('is-valid');
+
+        if (cep !== "" && /^[0-9]{8}$/.test(cep)) {
+            document.getElementById('cidade').value = "..."; // Feedback visual simples
+            var script = document.createElement('script');
+            script.src = 'https://viacep.com.br/ws/'+ cep + '/json/?callback=meu_callback';
+            document.body.appendChild(script);
+        } else {
+            // Se o usuário digitou formato inválido e saiu
+            if(cep !== "") {
+                limparFormularioCep();
+                cepField.classList.add('is-invalid');
+            }
+        }
+    }
+
+    // Callback executado pelo ViaCEP
+    function meu_callback(conteudo) {
+        var cepField = document.getElementById('cep');
+        
+        if (!("erro" in conteudo)) {
+            // SUCESSO
+            cepField.classList.remove('is-invalid');
+            cepField.classList.add('is-valid'); 
+            
+            document.getElementById('rua').value = (conteudo.logradouro);
+            document.getElementById('bairro').value = (conteudo.bairro);
+            document.getElementById('cidade').value = (conteudo.localidade);
+            document.getElementById('uf').value = (conteudo.uf);
+            
+            document.getElementById('numero').focus();
+        } else {
+            // ERRO (CEP não existe)
+            limparFormularioCep();
+            cepField.classList.remove('is-valid');
+            cepField.classList.add('is-invalid'); // Aqui ativa o texto vermelho
+            // SEM ALERT, SEM LOOP
+        }
+    }
+
+    document.getElementById('cep').addEventListener('blur', buscarCep);
+
+    // Algoritmo de Validação de CPF (O "segredo" profissional)
+    function validarCPFReal(cpf) {
+        cpf = cpf.replace(/[^\d]+/g, '');
+        if (cpf == '') return false;
+        if (cpf.length != 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+        let add = 0;
+        for (let i = 0; i < 9; i++) add += parseInt(cpf.charAt(i)) * (10 - i);
+        let rev = 11 - (add % 11);
+        if (rev == 10 || rev == 11) rev = 0;
+        if (rev != parseInt(cpf.charAt(9))) return false;
+        add = 0;
+        for (let i = 0; i < 10; i++) add += parseInt(cpf.charAt(i)) * (11 - i);
+        rev = 11 - (add % 11);
+        if (rev == 10 || rev == 11) rev = 0;
+        if (rev != parseInt(cpf.charAt(10))) return false;
+        return true;
+    }
+</script>
+
+</body>
+</html>
